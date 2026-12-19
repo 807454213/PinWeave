@@ -1,0 +1,557 @@
+{
+  "version": 1,
+  "title": "六芯调试线束",
+  "ports": {
+    "Host33": {
+      "title": "主控板 · 3.3 V",
+      "netlist": "netlists/Host33.json",
+      "ref": "J1",
+      "contract": "head33"
+    },
+    "Host50": {
+      "title": "主控板 · 5 V",
+      "netlist": "netlists/Host50.json",
+      "ref": "J1",
+      "contract": "head50"
+    },
+    "NodeA": {
+      "title": "外设板 · Rev A",
+      "netlist": "netlists/NodeA.json",
+      "ref": "J1",
+      "contract": "node"
+    },
+    "NodeB": {
+      "title": "外设板 · Rev B",
+      "netlist": "netlists/NodeB.json",
+      "ref": "J1",
+      "contract": "node"
+    },
+    "Unknown": {
+      "title": "外设板 · 信息待补",
+      "netlist": "netlists/NodeA.json",
+      "ref": "J1",
+      "contract": "incomplete"
+    }
+  },
+  "contracts": {
+    "head33": {
+      "BUS_3V3": {
+        "role": "supply",
+        "signal": "VCC",
+        "via": [
+          "H1.1",
+          "R1.1",
+          "R2.1"
+        ],
+        "drive": [
+          3.1,
+          3.5
+        ]
+      },
+      "GND": {
+        "role": "ground",
+        "signal": "0V",
+        "via": [
+          "H1.2"
+        ]
+      },
+      "HOST_TX": {
+        "role": "out",
+        "signal": "UART1",
+        "via": [
+          "H1.3"
+        ],
+        "drive": [
+          3.1,
+          3.5
+        ]
+      },
+      "HOST_RX": {
+        "role": "in",
+        "signal": "UART1",
+        "via": [
+          "H1.4"
+        ],
+        "accept": [
+          3,
+          3.6
+        ]
+      },
+      "I2C_SCL": {
+        "role": "bus",
+        "signal": "I2C.SCL",
+        "via": [
+          "H1.5",
+          "R1.2"
+        ],
+        "drive": [
+          3.1,
+          3.5
+        ],
+        "accept": [
+          3,
+          5.25
+        ]
+      },
+      "I2C_SDA": {
+        "role": "bus",
+        "signal": "I2C.SDA",
+        "via": [
+          "H1.6",
+          "R2.2"
+        ],
+        "drive": [
+          3.1,
+          3.5
+        ],
+        "accept": [
+          3,
+          5.25
+        ]
+      }
+    },
+    "head50": {
+      "BUS_5V": {
+        "role": "supply",
+        "signal": "VCC",
+        "via": [
+          "H1.1",
+          "R1.1",
+          "R2.1"
+        ],
+        "drive": [
+          4.75,
+          5.25
+        ]
+      },
+      "GND": {
+        "role": "ground",
+        "signal": "0V",
+        "via": [
+          "H1.2"
+        ]
+      },
+      "HOST_TX": {
+        "role": "out",
+        "signal": "UART1",
+        "via": [
+          "H1.3"
+        ],
+        "drive": [
+          3.1,
+          3.5
+        ]
+      },
+      "HOST_RX": {
+        "role": "in",
+        "signal": "UART1",
+        "via": [
+          "H1.4"
+        ],
+        "accept": [
+          3,
+          3.6
+        ]
+      },
+      "I2C_SCL": {
+        "role": "bus",
+        "signal": "I2C.SCL",
+        "via": [
+          "H1.5",
+          "R1.2"
+        ],
+        "drive": [
+          4.75,
+          5.25
+        ],
+        "accept": [
+          3,
+          5.25
+        ]
+      },
+      "I2C_SDA": {
+        "role": "bus",
+        "signal": "I2C.SDA",
+        "via": [
+          "H1.6",
+          "R2.2"
+        ],
+        "drive": [
+          4.75,
+          5.25
+        ],
+        "accept": [
+          3,
+          5.25
+        ]
+      }
+    },
+    "node": {
+      "VIN": {
+        "role": "load",
+        "signal": "VCC",
+        "via": [
+          "H1.1"
+        ],
+        "accept": [
+          3,
+          3.6
+        ]
+      },
+      "DGND": {
+        "role": "ground",
+        "signal": "0V",
+        "via": [
+          "H1.2"
+        ]
+      },
+      "UART_RX": {
+        "role": "in",
+        "signal": "UART1",
+        "via": [
+          "H1.3"
+        ],
+        "accept": [
+          3,
+          3.6
+        ]
+      },
+      "UART_TX": {
+        "role": "out",
+        "signal": "UART1",
+        "via": [
+          "H1.4"
+        ],
+        "drive": [
+          3.1,
+          3.5
+        ]
+      },
+      "CLK": {
+        "role": "bus",
+        "signal": "I2C.SCL",
+        "via": [
+          "H1.5"
+        ],
+        "accept": [
+          3,
+          3.6
+        ]
+      },
+      "DATA": {
+        "role": "bus",
+        "signal": "I2C.SDA",
+        "via": [
+          "H1.6"
+        ],
+        "accept": [
+          3,
+          3.6
+        ]
+      }
+    },
+    "incomplete": {
+      "VIN": {
+        "role": "load",
+        "signal": "VCC",
+        "via": [
+          "H1.1"
+        ],
+        "accept": [
+          3,
+          3.6
+        ]
+      },
+      "DGND": {
+        "role": "ground",
+        "signal": "0V",
+        "via": [
+          "H1.2"
+        ]
+      },
+      "UART_RX": {
+        "role": "in",
+        "signal": "UART1",
+        "via": [
+          "H1.3"
+        ],
+        "accept": [
+          3,
+          3.6
+        ]
+      },
+      "UART_TX": {
+        "role": "out",
+        "signal": "UART1",
+        "via": [
+          "H1.4"
+        ],
+        "drive": [
+          3.1,
+          3.5
+        ]
+      },
+      "DATA": {
+        "role": "bus",
+        "signal": "I2C.SDA",
+        "via": [
+          "H1.6"
+        ],
+        "accept": [
+          3,
+          3.6
+        ]
+      }
+    }
+  },
+  "cables": {
+    "direct": [
+      {
+        "id": "W01",
+        "a": "1",
+        "b": "1"
+      },
+      {
+        "id": "W02",
+        "a": "2",
+        "b": "2"
+      },
+      {
+        "id": "W03",
+        "a": "3",
+        "b": "3"
+      },
+      {
+        "id": "W04",
+        "a": "4",
+        "b": "4"
+      },
+      {
+        "id": "W05",
+        "a": "5",
+        "b": "5"
+      },
+      {
+        "id": "W06",
+        "a": "6",
+        "b": "6"
+      }
+    ],
+    "flip": [
+      {
+        "id": "W01",
+        "a": "1",
+        "b": "2"
+      },
+      {
+        "id": "W02",
+        "a": "2",
+        "b": "1"
+      },
+      {
+        "id": "W03",
+        "a": "3",
+        "b": "3"
+      },
+      {
+        "id": "W04",
+        "a": "4",
+        "b": "4"
+      },
+      {
+        "id": "W05",
+        "a": "5",
+        "b": "5"
+      },
+      {
+        "id": "W06",
+        "a": "6",
+        "b": "6"
+      }
+    ],
+    "cross": [
+      {
+        "id": "W01",
+        "a": "1",
+        "b": "1"
+      },
+      {
+        "id": "W02",
+        "a": "2",
+        "b": "2"
+      },
+      {
+        "id": "W03",
+        "a": "3",
+        "b": "4"
+      },
+      {
+        "id": "W04",
+        "a": "4",
+        "b": "3"
+      },
+      {
+        "id": "W05",
+        "a": "5",
+        "b": "5"
+      },
+      {
+        "id": "W06",
+        "a": "6",
+        "b": "6"
+      }
+    ],
+    "short": [
+      {
+        "id": "W01",
+        "a": "1",
+        "b": "1"
+      },
+      {
+        "id": "W02",
+        "a": "2",
+        "b": "2"
+      },
+      {
+        "id": "W03",
+        "a": "3",
+        "b": "3"
+      },
+      {
+        "id": "W04",
+        "a": "4",
+        "b": "4"
+      },
+      {
+        "id": "W05",
+        "a": "5",
+        "b": "5"
+      }
+    ],
+    "double": [
+      {
+        "id": "W01",
+        "a": "1",
+        "b": "1"
+      },
+      {
+        "id": "W02",
+        "a": "2",
+        "b": "2"
+      },
+      {
+        "id": "W03",
+        "a": "3",
+        "b": "3"
+      },
+      {
+        "id": "W04",
+        "a": "4",
+        "b": "4"
+      },
+      {
+        "id": "W05",
+        "a": "5",
+        "b": "5"
+      },
+      {
+        "id": "W06",
+        "a": "6",
+        "b": "5"
+      }
+    ],
+    "fixed": [
+      {
+        "id": "W01",
+        "a": "1",
+        "b": "1"
+      },
+      {
+        "id": "W02",
+        "a": "2",
+        "b": "2"
+      },
+      {
+        "id": "W03",
+        "a": "3",
+        "b": "3",
+        "locked": true
+      },
+      {
+        "id": "W04",
+        "a": "4",
+        "b": "4"
+      },
+      {
+        "id": "W05",
+        "a": "5",
+        "b": "5"
+      },
+      {
+        "id": "W06",
+        "a": "6",
+        "b": "6"
+      }
+    ]
+  },
+  "cases": {
+    "straight": {
+      "title": "原版直通",
+      "a": "Host33",
+      "b": "NodeA",
+      "cable": "direct"
+    },
+    "revision": {
+      "title": "外设换版，沿用旧线束",
+      "a": "Host33",
+      "b": "NodeB",
+      "cable": "direct",
+      "baseline": "straight"
+    },
+    "power": {
+      "title": "供电与地接反",
+      "a": "Host33",
+      "b": "NodeA",
+      "cable": "flip"
+    },
+    "voltage": {
+      "title": "主控改为 5 V",
+      "a": "Host50",
+      "b": "NodeA",
+      "cable": "direct",
+      "baseline": "straight"
+    },
+    "repaired": {
+      "title": "换位后复验",
+      "a": "Host33",
+      "b": "NodeB",
+      "cable": "cross",
+      "baseline": "revision"
+    },
+    "missing": {
+      "title": "线束少一根线",
+      "a": "Host33",
+      "b": "NodeA",
+      "cable": "short"
+    },
+    "duplicate": {
+      "title": "两根线占用同一针",
+      "a": "Host33",
+      "b": "NodeA",
+      "cable": "double"
+    },
+    "unknown": {
+      "title": "缺少时钟端声明",
+      "a": "Host33",
+      "b": "Unknown",
+      "cable": "direct"
+    },
+    "locked": {
+      "title": "端子锁定后改版",
+      "a": "Host33",
+      "b": "NodeB",
+      "cable": "fixed",
+      "baseline": "straight"
+    }
+  }
+}
