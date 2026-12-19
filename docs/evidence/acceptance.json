@@ -1,0 +1,186 @@
+{
+  "command": "python tools/acceptance.py --live",
+  "cases": [
+    {
+      "id": "straight",
+      "expected": "PASS",
+      "observed": "PASS",
+      "exit": 0,
+      "plan": "unchanged",
+      "issues": {},
+      "unwired": [],
+      "moves": {},
+      "recheck": null,
+      "fingerprint": "89ac8dfe87f8eab0ac35bf8b4bc89223a692d62350b60edfe55a51f410c3323b"
+    },
+    {
+      "id": "revision",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "exit": 1,
+      "plan": "unique",
+      "issues": {
+        "W03": [
+          "DRIVE_CLASH"
+        ],
+        "W04": [
+          "NO_DRIVER"
+        ]
+      },
+      "unwired": [],
+      "moves": {
+        "W03": "3>4",
+        "W04": "4>3"
+      },
+      "recheck": "PASS",
+      "fingerprint": "0e800814271a4c0cad1c119f109db9f4d482f4663cc8ba78878498755d30982d"
+    },
+    {
+      "id": "power",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "exit": 1,
+      "plan": "unique",
+      "issues": {
+        "W01": [
+          "POWER_GND"
+        ],
+        "W02": [
+          "POWER_GND"
+        ]
+      },
+      "unwired": [],
+      "moves": {
+        "W01": "2>1",
+        "W02": "1>2"
+      },
+      "recheck": "PASS",
+      "fingerprint": "1ccf4bcee4496eedffa33a1872c42415e2a1543a40dfced659a7216eec27891c"
+    },
+    {
+      "id": "voltage",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "exit": 1,
+      "plan": "impossible",
+      "issues": {
+        "W01": [
+          "VOLTAGE"
+        ],
+        "W05": [
+          "VOLTAGE"
+        ],
+        "W06": [
+          "VOLTAGE"
+        ]
+      },
+      "unwired": [],
+      "moves": {},
+      "recheck": null,
+      "fingerprint": "6484261b746f7222e1e0161d8b87c3af4975021a938368aeacfad73747d0e0fa"
+    },
+    {
+      "id": "repaired",
+      "expected": "PASS",
+      "observed": "PASS",
+      "exit": 0,
+      "plan": "unchanged",
+      "issues": {},
+      "unwired": [],
+      "moves": {},
+      "recheck": null,
+      "fingerprint": "63598003136e4296a3542355ea9bf475a2702577e553ee06517e245ad33d798c"
+    },
+    {
+      "id": "missing",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "exit": 1,
+      "plan": "topology",
+      "issues": {},
+      "unwired": [
+        "A.6",
+        "B.6"
+      ],
+      "moves": {},
+      "recheck": null,
+      "fingerprint": "c7fd854dbfc3d14917529650a36465bb9f3016566177aad64610153779ae3102"
+    },
+    {
+      "id": "duplicate",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "exit": 1,
+      "plan": "topology",
+      "issues": {
+        "W05": [
+          "OCCUPIED"
+        ],
+        "W06": [
+          "OCCUPIED",
+          "SIGNAL"
+        ]
+      },
+      "unwired": [
+        "B.6"
+      ],
+      "moves": {},
+      "recheck": null,
+      "fingerprint": "e804443b58c415ddd20b691007a193a286ff1de24d4a46c99f41d232af87cf32"
+    },
+    {
+      "id": "unknown",
+      "expected": "REVIEW",
+      "observed": "REVIEW",
+      "exit": 3,
+      "plan": "review",
+      "issues": {
+        "W05": [
+          "NO_RULE"
+        ]
+      },
+      "unwired": [],
+      "moves": {},
+      "recheck": null,
+      "fingerprint": "3be883ddda18aaad75d1fedf8f8d894e24f3778828ccc27f258c7e76991a99c4"
+    },
+    {
+      "id": "locked",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "exit": 1,
+      "plan": "impossible",
+      "issues": {
+        "W03": [
+          "DRIVE_CLASH"
+        ],
+        "W04": [
+          "NO_DRIVER"
+        ]
+      },
+      "unwired": [],
+      "moves": {},
+      "recheck": null,
+      "fingerprint": "dc5ab88b5c4d76d7cc99a76f16e3d7ddd6996ab8da5e930159b008186b7ce767"
+    }
+  ],
+  "revision_changed_pins": [
+    "B.3",
+    "B.4"
+  ],
+  "independent_recheck": "PASS",
+  "unknown_designator": {
+    "name": "J99",
+    "exit": 2,
+    "stderr": "ERROR  NodeB.json 找不到位号 J99。可用位号有 C1、H1、J1"
+  },
+  "live": {
+    "matched": 9,
+    "connectivity_sha256": {
+      "PinWeave-Host-A.eprj3 / Host33 · EDA 4.1.128": "f940092ae433e01122b86dcfbdb92cdfef63f2af6d91eb3bd8db5a4bdc581fa2",
+      "PinWeave-Node.eprj3 / NodeA · EDA 4.1.128": "f404e7aeae161601f8c3d5fef7406609450bb684d63158adbf68eee3d6ab6957",
+      "PinWeave-Node.eprj3 / NodeB · EDA 4.1.128": "4e20e85398b99b7d4aec83b21452770af0b1a2ecce090fda98b51967d6b1010a",
+      "PinWeave-Host-A.eprj3 / Host50 · EDA 4.1.128": "f938f3f7627da4bbdef129f5efacb40bc091bc18df61e61f14f70462a7a83ac1"
+    }
+  }
+}
