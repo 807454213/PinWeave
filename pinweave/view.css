@@ -37,6 +37,7 @@ nav h2{display:flex;justify-content:space-between;color:var(--muted);font-size:.
 nav h2 span{font: .9rem var(--mono)}
 #cases{display:grid;gap:4px}
 #cases button{display:grid;grid-template-columns:19px minmax(0,1fr);gap:9px;align-items:center;text-align:left;padding:13px 10px;line-height:1.5;font-size:.925rem;border-radius:7px;overflow-wrap:anywhere}
+#cases button span:last-child{text-wrap:balance}
 #cases button:hover{background:#edf4f3}
 #cases button[aria-current=true]{color:#064d4a;background:#d8eeea;font-weight:650}
 .navnote{margin:30px 10px 0;padding-top:17px;border-top:1px solid var(--edge);font-size:.81rem;line-height:1.8;color:var(--muted)}
@@ -144,7 +145,7 @@ summary{width:fit-content;color:var(--accent);font-weight:590}
 footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid var(--edge);padding-top:13px}
 #digest{font-family:var(--mono)}
 @media(min-width:1600px){.inspect{grid-template-columns:minmax(0,1fr) 330px}main{padding:34px 42px}}
-@media(max-width:1350px){.workspace{grid-template-columns:207px minmax(0,1fr)}main{padding:24px 20px}.inspect{grid-template-columns:minmax(0,1fr) 270px}#evidence{padding:16px}}
+@media(max-width:1350px){.workspace{grid-template-columns:220px minmax(0,1fr)}main{padding:24px 20px}.inspect{grid-template-columns:minmax(0,1fr) 270px}#evidence{padding:16px}}
 @media(max-width:1170px){
   .workspace{display:block}nav{display:none}.compact-switch{display:flex;align-items:center;gap:12px;margin-bottom:17px;font-size:.9rem;color:var(--muted)}
   main{padding:20px 23px}.compact-switch select{color:var(--ink);font-weight:560}

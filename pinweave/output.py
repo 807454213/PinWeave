@@ -61,10 +61,11 @@ def html(packet):
     template = (here / "view.html").read_text("utf-8")
     css = (here / "view.css").read_text("utf-8")
     js = (here / "view.js").read_text("utf-8")
+    notice = (here.parent / "LICENSE").read_text("utf-8").strip()
     data = json.dumps(packet, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     data = data.replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
     digest = base64.b64encode(hashlib.sha256(js.encode("utf-8")).digest()).decode("ascii")
-    return (template.replace("{{DIGEST}}", digest).replace("{{VERSION}}", __version__)
+    return (template.replace("{{NOTICE}}", notice).replace("{{DIGEST}}", digest).replace("{{VERSION}}", __version__)
             .replace("{{CSS}}", css).replace("{{SCRIPT}}", js).replace("{{DATA}}", data))
 
 

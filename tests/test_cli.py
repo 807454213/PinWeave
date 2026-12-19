@@ -77,6 +77,7 @@ class CommandLine(unittest.TestCase):
         digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
         self.assertIn("script-src 'sha256-" + digest + "'", page)
         self.assertNotIn("{{", page)
+        self.assertIn((ROOT / "LICENSE").read_text("utf-8").strip(), page)
         self.assertNotIn(str(ROOT), page)
         with (out / "wiring.csv").open(encoding="utf-8-sig", newline="") as stream:
             rows = list(csv.DictReader(stream))
