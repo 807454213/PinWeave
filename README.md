@@ -4,10 +4,14 @@
 
 线序镜把两端的嘉立创 EDA 网表、实际线序和接口约定放在一起核对。它会定位到具体线号，展示针脚证据，在有解时计算**最少需要移动的 B 端端子**，并重新检查完整接法。适合多板联调、外设改版和小批试制前的设计评审。
 
-[下载单文件交互演示](https://github.com/807454213/PinWeave/raw/refs/heads/main/docs/demo.html) · [验收表](#目标验收表) · [两个可编辑的 EDA 工程](examples/README.md) · [接入自己的工程](docs/guide.md) · [实测记录](docs/evidence/acceptance.json)
+[观看演示视频（约 3 分钟）](https://807454213.github.io/PinWeave/) · [在线试接](https://807454213.github.io/PinWeave/demo.html) · [验收表](#目标验收表) · [两个可编辑的 EDA 工程](examples/README.md) · [接入自己的工程](docs/guide.md) · [实测记录](docs/evidence/acceptance.json)
 
 > **#嘉立创EDA AI生态热身赛**　[工具生态赛道](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)
 > 程序运行不调用大模型，不需要模型密钥。判定来自可审查的规则、实际网表和工程师声明。
+
+[![线序镜演示封面。外设换版，旧线还能用吗？点击观看演示视频。](docs/media/cover.jpg)](https://807454213.github.io/PinWeave/)
+
+**直接试一次**　打开[交互报告](https://807454213.github.io/PinWeave/demo.html)，选“手动试接”，保留默认的 W03 和 W04，点“互换 B 端”。应从 2 根冲突变为 6 根通过。点“原始接线”可以回看故障现场。
 
 ## 一个可复核的改版问题
 
@@ -22,7 +26,7 @@
 
 ## 安装与第一次使用
 
-1. 只看效果时，下载上面的 HTML，用现代浏览器直接打开。选“换线复验”，再选“手动试接”并互换 W03、W04 的 B 端。图上的针号随接法变化，右上角可以导出当前接线。
+1. 离线查看时，可[下载单文件 HTML](https://github.com/807454213/PinWeave/raw/refs/heads/main/docs/demo.html) 或打开源码内的 `docs/demo.html`。选“换线复验”，图上的针号随接法变化，右上角可以导出当前接线。若视频页加载缓慢，完整源码中的 `docs/media/PinWeave.mp4` 也可直接播放。[中文字幕](docs/media/PinWeave.zh.vtt) 和[视频简介](https://807454213.github.io/PinWeave/)随片提供。
 2. 运行程序需 Python 3.10 或更高版本，仅用标准库。可下载 [源码 ZIP](https://github.com/807454213/PinWeave/archive/refs/heads/main.zip) 并解压，进入包含 `pinweave` 和 `examples` 的根目录。也可以用 Git 取得源码。
 
 ```sh
@@ -108,6 +112,7 @@ python tools/acceptance.py --live
 | 发现电源、地、方向、功能、电压及拓扑风险 | 直通、极性、换脚、过压、漏接、重复、资料不完整及锁脚的结论符合样例 | [规则](pinweave/rules.py) · [逐项记录](docs/evidence/acceptance.json) |
 | 改版回归及最少移动端子 | 改动 B.3 与 B.4。两根端子移动后全线复验，结果等于独立线束。无解时给出证据，有同优解时列两例 | [比较与复验](pinweave/engine.py) · [穷举对照测试](tests/test_matching.py) |
 | 复现与交付 | 中文文档、离线报告、CSV、JSON、四种退出码、批量验收脚本 | [命令行测试](tests/test_cli.py) · [验收脚本](tools/acceptance.py) · [开发记录](https://github.com/807454213/PinWeave/commits/main/) |
+| 项目演示 | 00:16 原理图取数，00:53 冲突定位，01:29 换位复验，01:49 手动试接，02:00 反例，02:37 验收与限制 | [分章节播放](https://807454213.github.io/PinWeave/) · [原始 MP4](docs/media/PinWeave.mp4) · [在线试接](https://807454213.github.io/PinWeave/demo.html) |
 
 ## 适用边界
 
