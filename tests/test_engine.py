@@ -59,6 +59,14 @@ class TestEngine(unittest.TestCase):
                          ["POWER_GND", "POWER_GND"])
         self.assertEqual(bad["plan"]["candidate"]["recheck"]["state"], "PASS")
 
+    def test_shared_pins_need_manual_net_review(self):
+        case = self.project.port("NodeA")
+        case["contacts"]["3"]["shared"] = ["7"]
+        result = self.run_case("straight")
+        self.assertEqual(result["result"]["state"], "REVIEW")
+        self.assertEqual(result["result"]["lines"][2]["issues"][0]["code"], "SHARED_NET")
+        self.assertNotIn("candidate", result["plan"])
+
     def test_open_duplicate_wrong_number_and_empty_cable(self):
         self.assertEqual(len(self.run_case("missing")["result"]["unwired"]), 2)
         dup = self.run_case("duplicate")["result"]

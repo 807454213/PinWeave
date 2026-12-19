@@ -67,6 +67,11 @@ def _evidence(contact, side):
     if not rule:
         return [problem("NO_RULE", f"{side} 端 {net} 尚未声明用途", "REVIEW")]
     issues = []
+    if contact.get("shared"):
+        # Pairwise matches cannot establish the safety of joined conductors.
+        shared = "、".join(contact["shared"])
+        issues.append(problem("SHARED_NET", f"{side} 端 {net} 还连接本接口的 {shared} 号针，"
+                              "请复核并联关系和驱动来源", "REVIEW"))
     if not rule.get("signal"):
         issues.append(problem("NO_SIGNAL", f"{side} 端 {net} 缺少通道名称", "REVIEW"))
     missing = sorted(set(rule.get("via", [])) - set(contact["peers"]))

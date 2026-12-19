@@ -86,6 +86,16 @@ def show(packet):
                       f"{case['b']['ref']}.{line['b']}   {issue['code']}  {issue['text']}")
         for issue in result["unwired"]:
             print(f"  {issue['code']}  {issue['text']}")
+        if "delta" in case:
+            delta = case["delta"]
+            print(f"  对照 {delta['id']}   {len(delta['pins'])} 个针位变化   "
+                  f"{len(delta['wires'])} 根线有变化")
+            for pin in delta["pins"]:
+                old = (pin["old"] or {}).get("net", "—")
+                new = (pin["new"] or {}).get("net", "—")
+                note = {"added": "新增针位", "removed": "移除针位", "rename": "网络改名",
+                        "contract": "约定变化", "endpoints": "同网端点变化"}[pin["reason"]]
+                print(f"    {pin['side'].upper()}.{pin['pin']}  {old} → {new}  {note}")
         plan = case["plan"]
         print("  " + plan["note"])
         for key in ("candidate", "alternative"):

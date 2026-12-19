@@ -29,6 +29,8 @@ class TestNetlist(unittest.TestCase):
         nl = Netlist.parse({"components": {"gge55": comp}})
         self.assertEqual(list(nl.contacts("X1")), ["1", "01", "A2", "A10"])
         self.assertFalse(nl.contacts("X1")["01"]["peers"])
+        self.assertEqual(nl.contacts("X1")["A10"]["shared"], ["A2"])
+        self.assertNotIn("shared", nl.contacts("X1")["1"])
         comp["pinInfoMap"]["01"]["number"] = "1"
         with self.assertRaisesRegex(InputError, "无法唯一定位"):
             Netlist.parse({"components": {"gge55": comp}})

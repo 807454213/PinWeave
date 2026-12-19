@@ -28,7 +28,7 @@
     ROLE:"角色不符", SIGNAL:"信号不符", VOLTAGE:"电压越界", NO_RULE:"缺少声明",
     ANCHOR:"端点变化", NO_SIGNAL:"缺少通道", MISSING:"漏接", OPEN_PIN:"引脚开路",
     NO_PIN:"针号不存在", OCCUPIED:"重复占脚", NO_RANGE:"缺少电压范围",
-    NO_PULLUP:"上拉待核", MULTI_PULLUP:"多重上拉", ISOLATED:"孤立端点"
+    NO_PULLUP:"上拉待核", MULTI_PULLUP:"多重上拉", ISOLATED:"孤立端点", SHARED_NET:"多针同网"
   };
   const iconPath = {
     PASS:"M5.5 10.1 8.4 13 14.5 6.8",FAIL:"M7 7l6 6m0-6-6 6",REVIEW:"M10 5.5V11m0 3v.5"
@@ -83,8 +83,49 @@
         el("code","",p.digest));
     }
     $("sourceText").append(el("p","","上方摘要取自全部元件的位号、针号及网络。电压范围和信号角色来自接口约定。未检查走线、连接器机械兼容性、逻辑门限、电流和信号完整性。"));
+    if(c.delta) for (const side of ["a","b"]) {
+      const p=c.delta.sources[side];
+      $("sourceText").append(el("p","","对照版 "+side.toUpperCase()+" 端 · "+p.source+" / "+p.ref),
+        el("code","",p.digest));
+    }
     $("graphic").scrollTop = 0;
+    drawChanges();
     render();
+  }
+
+  function drawChanges() {
+    const delta=c.delta, body=$("changeBody");
+    $("changes").hidden=!delta;
+    body.replaceChildren();
+    if(!delta) return;
+    $("changes").open=delta.pins.length<=6;
+    $("changeTitle").textContent="原始接线与「"+delta.title+"」对照 · "+delta.pins.length+
+      " 个针位变化 · "+delta.wires.length+" 根线有变化";
+    const reasons={endpoints:"同网端点变化",contract:"接口约定变化",rename:"网络改名",
+      added:"新增针位",removed:"移除针位"};
+    for(const p of delta.pins) {
+      const row=el("div","change");
+      row.append(el("code","",p.side.toUpperCase()+"."+p.pin),
+        el("code","",(p.old?.net || "—")+" → "+(p.new?.net || "—")),
+        el("span","",reasons[p.reason]));
+      if(p.reason==="endpoints") row.append(el("span","",
+        (p.old.peers.join(" · ")||"无")+" → "+(p.new.peers.join(" · ")||"无")));
+      body.append(row);
+    }
+    if(delta.wires.length) {
+      const links=el("div","change");
+      links.append(el("span","","变化线路"));
+      for(const w of delta.wires) {
+        const text=w.id+"  "+(stateText[w.was.state]||"无")+" → "+(stateText[w.now.state]||"无");
+        const i=c.wires.findIndex(line=>line.id===w.id);
+        if(i<0) links.append(el("code","",text));
+        else links.append(button(text,()=>{
+          if(mode!=="original") setMode("original");
+          selectLine(i,true);
+        }));
+      }
+      body.append(links);
+    }
   }
 
   function trialResult() {
@@ -327,7 +368,7 @@
     const target=$("solution"), plan=c.plan;
     const isOrig=mode==="original";
     const title={topology:"先核对线束",unchanged:"无需换位",impossible:"仅换线无法解决",
-      review:"补齐接口资料",unique:"建议换位",ambiguous:"存在同优接法"};
+      review:"需人工核实",unique:"建议换位",ambiguous:"存在同优接法"};
     const text=el("div"), head=el("div","planhead");
     const h=isOrig?title[plan.kind]:mode==="trial"?"试接结果":"候选复验";
     head.append(el("h2","",h));

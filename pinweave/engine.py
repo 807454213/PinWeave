@@ -84,7 +84,7 @@ def plan(case, result, pairs):
         # A lack of evidence is different from a proven contradiction.
         optimistic = solve({"PASS", "REVIEW"})
         if optimistic["kind"] != "impossible":
-            return {"kind": "review", "note": "资料不全，尚不能验证完整接法。补齐声明或端点证据后重试。"}
+            return {"kind": "review", "note": "现有资料不足以验证完整接法。请逐线复核接口声明和同网关系。"}
         ids = [wires[i]["id"] for i in optimistic["rows"]]
         options = [slots[i] for i in optimistic["columns"]]
         if len(ids) == 1:
@@ -140,7 +140,8 @@ def diff(old, case, current):
         was, now = prev.get(wid, {}), next_lines.get(wid, {})
         if was != now:
             transitions.append({"id": wid, "was": was, "now": now})
-    return {"id": old["id"], "title": old["title"], "state": baseline["state"],
+    sources = {s: {k: old[s][k] for k in ("ref", "source", "digest", "title")} for s in ("a", "b")}
+    return {"id": old["id"], "title": old["title"], "state": baseline["state"], "sources": sources,
             "pins": changes, "wires": transitions}
 
 

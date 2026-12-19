@@ -139,6 +139,10 @@ class Netlist:
             peers = sorted((f"{r}.{p}" for r, p in self.nets.get(net, [])
                             if (r, p) != (ref, pin)), key=natural)
             contacts[pin] = {"pin": pin, "net": net, "peers": peers}
+            shared = sorted((p for r, p in self.nets.get(net, []) if r == ref and p != pin),
+                            key=natural)
+            if shared:
+                contacts[pin]["shared"] = shared
         return contacts
 
     def compact(self):
