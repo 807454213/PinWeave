@@ -1,0 +1,747 @@
+<!doctype html>
+<!-- PinWeave report viewer code only. The following license does not cover input data.
+MIT License
+
+Copyright (c) 2026 807454213 and PinWeave contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-Xi2P+1i51S+JnnjF2Y38UL5ipuvuPIIvbR02XfKQ4Jw='; img-src data:; base-uri 'none'; form-action 'none'">
+<title>线序镜 · 跨板线束核对</title>
+<style>:root {
+  color-scheme:light;
+  --ink:#172e37; --muted:#516870; --edge:#d3e0e1; --paper:#f2f6f6;
+  --accent:#016764; --pass:#087263; --fail:#b93328; --review:#8f5908;
+  --wash:#e4f4f0; --warm:#fff0ea; --gold:#fff4d7;
+  --mono:"Cascadia Mono",Consolas,"SFMono-Regular",monospace;
+  font:15px/1.55 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink); font-variant-numeric:tabular-nums; background:var(--paper);
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit;accent-color:var(--accent);caret-color:var(--accent)}
+button,select,summary,input[type=checkbox]{cursor:pointer}
+button{background:none;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:background-color .16s,color .16s}
+button:disabled{cursor:default;opacity:.48}
+button svg,.find svg{height:18px;width:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button:active:not(:disabled){filter:brightness(.93)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #16879e;outline-offset:3px}
+::selection{background:#b9e3d8;color:#133c3a}
+[hidden]{display:none!important}
+h1{font-size:1.66rem;line-height:1.32;font-weight:690;text-wrap:balance}
+h2{font-size:1.07rem;line-height:1.4;font-weight:670}
+code,.num{font-family:var(--mono);overflow-wrap:anywhere}
+.mast{display:flex;align-items:center;height:65px;background:#11353c;color:#f3fffc;padding:0 28px;gap:28px}
+.name{display:flex;align-items:center;gap:9px;white-space:nowrap}
+.name svg{color:#83e0c9}
+.name strong{font-size:1.3rem;letter-spacing:.02em}
+.name b{font-size:1.04rem;color:#b0d6d2;font-weight:500}
+#project{border-left:1px solid #50777a;padding-left:24px;color:#d3e6e6;font-size:.96rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{margin-left:auto;display:flex;gap:9px;flex-shrink:0}
+.tools button{padding:7px 12px;border:1px solid #52777e;border-radius:6px;font-size:.89rem}
+.tools button:hover{background:#275159}
+.tools #print{padding:8px}
+.workspace{max-width:1800px;margin:0 auto;display:grid;grid-template-columns:232px minmax(0,1fr)}
+nav{background:#f9fbfb;border-right:1px solid var(--edge);padding:30px 13px 20px;min-height:calc(100vh - 65px)}
+nav h2{display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem;margin:0 11px 13px}
+nav h2 span{font: .9rem var(--mono)}
+#cases{display:grid;gap:4px}
+#cases button{display:grid;grid-template-columns:19px minmax(0,1fr);gap:9px;align-items:center;text-align:left;padding:13px 10px;line-height:1.5;font-size:.925rem;border-radius:7px;overflow-wrap:anywhere}
+#cases button span:last-child{text-wrap:balance}
+#cases button:hover{background:#edf4f3}
+#cases button[aria-current=true]{color:#064d4a;background:#d8eeea;font-weight:650}
+.navnote{margin:30px 10px 0;padding-top:17px;border-top:1px solid var(--edge);font-size:.81rem;line-height:1.8;color:var(--muted)}
+.navnote strong{display:block;margin-bottom:4px}
+main{min-width:0;padding:28px 30px 22px}
+.compact-switch{display:none}
+.heading,.diagramtop,.tabletop,.planhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.heading{justify-content:space-between;margin-bottom:21px}
+.heading>div{min-width:0;overflow-wrap:anywhere}
+#summary{margin-top:8px;display:flex;align-items:center;gap:14px;font-size:.925rem;flex-wrap:wrap}
+#summary .details{font-size:.89rem;color:var(--muted)}
+.state{display:inline-flex;align-items:center;gap:5px;font-weight:650;white-space:nowrap}
+.state svg{width:17px;height:17px;flex-shrink:0;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.PASS{color:var(--pass)}.FAIL{color:var(--fail)}.REVIEW{color:var(--review)}
+#viewSwitcher{background:#e4ecec;border:1px solid #d4e0e1;border-radius:8px;padding:3px;display:flex;flex-wrap:wrap;gap:2px}
+#viewSwitcher button{font-size:.89rem;min-height:33px;padding:6px 13px;border-radius:5px;color:#355059;white-space:nowrap}
+#viewSwitcher button:hover{background:#f4fafa}
+#viewSwitcher button[aria-pressed=true]{background:var(--accent);color:white;font-weight:600}
+.inspect{display:grid;grid-template-columns:minmax(0,1fr) 294px;border:1px solid var(--edge);background:#fff;border-radius:12px;overflow:hidden}
+.diagram{min-width:0;align-self:start}
+.diagramtop{padding:18px 21px 13px}
+#wiringLabel,#caption,.tag{font-size:.85rem;color:var(--muted)}
+#filterWrap{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--muted);font-size:.86rem;margin-left:auto}
+#filter{margin:0;width:15px;height:15px}
+#graphic{padding:0 20px;overflow:auto;max-height:625px}
+.boards{display:flex;justify-content:space-between;gap:10px;padding:6px 0 12px}
+.board{width:48%;min-width:0;overflow-wrap:anywhere;font-weight:620;font-size:.955rem}
+.board:last-child{text-align:right}
+.board code{color:var(--accent);font-size:.93rem;font-weight:bold}
+.board small{display:block;color:var(--muted);font-size:.81rem;font-weight:400;margin-top:2px}
+.wiring{display:block;width:100%;min-width:440px;background-color:#fbfdfd;background-image:radial-gradient(#d7e3e4 0.8px,transparent 1px);background-size:15px 15px;border:1px solid #dce6e7;border-radius:9px}
+.wiring text{pointer-events:none;user-select:none;font:600 13px var(--mono);fill:var(--ink)}
+.wiring .pin{fill:#e5ecee}
+.wiring .terminal{fill:#fff;stroke:#d1dfe1;stroke-width:1.1}
+.wiring .active .terminal{stroke:currentColor;stroke-width:1.75}
+.wiring .pinlabel{font-size:13.5px;fill:#344d57}
+.wiring .role{font:12px "Segoe UI","Microsoft YaHei",sans-serif;fill:var(--muted)}
+.wiring .wireid{font-size:12px;fill:currentColor}
+.wiring .active .wireid,.wiring .active .pinlabel{fill:#fff}
+.wiring .active .pin,.wiring .active .tagbox{fill:currentColor}
+.wiring .link{stroke:currentColor;stroke-width:2.5;fill:none;stroke-linecap:round}
+.wiring .active .link{stroke-width:4}
+.wiring .hit{stroke:transparent;stroke-width:19;fill:none;cursor:pointer}
+.wiring [data-index]{cursor:pointer;transition:opacity .15s}
+.wiring [data-index]:hover .terminal,.wiring [data-index]:focus-visible .terminal{stroke:currentColor;stroke-width:2}
+.wiring [data-index]:focus-visible{outline:none}
+.wiring [data-index]:focus-visible .tagbox{stroke:#086e9f;stroke-width:3}
+.wiring .dim{opacity:.38}
+.wiring .tagbox{fill:white;stroke:currentColor;stroke-width:1.3}
+.wiring .bad .link{stroke-dasharray:8 4}
+.wiring .bad.active .link{stroke-dasharray:12 3}
+#hint{padding:13px 21px 17px;color:var(--muted);font-size:.845rem}
+#trial{background:#eef7f4;display:flex;align-items:center;gap:8px;font-size:.85rem;padding:12px 20px;margin-bottom:10px;flex-wrap:wrap}
+#trial select,.compact-switch select{min-width:0;max-width:100%;background:white;border-radius:5px;padding:6px 8px;border:1px solid #a7c1c2}
+#trial select{max-width:35%}
+.primary,.secondary{border-radius:6px;font-weight:620;padding:8px 13px;font-size:.89rem;white-space:nowrap}
+.primary{background:var(--accent);color:#fff}
+.primary:hover{background:#084b4b}
+.secondary{background:#e4eeed;color:#124e50}
+.secondary:hover{background:#d5e6e4}
+#evidence{border-left:1px solid var(--edge);padding:21px 20px 16px;background:#f8fbfb;min-width:0;overflow-wrap:anywhere}
+.ev-name{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;font-size:.91rem}
+.ev-name code{font-size:1.15rem}
+.issuecopy{font-size:.92rem;line-height:1.6;margin:9px 0;font-weight:560}
+.endpoint{padding-top:11px;margin:12px 0 0;border-top:1px solid var(--edge)}
+.endpoint h3{font-size:.96rem;display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.endpoint h3 span{font-size:.83rem;color:var(--muted);font-weight:500}
+.endpoint p{font-size:.87rem;line-height:1.55;margin-top:4px}
+.endpoint p span,.old span{color:var(--muted);margin-right:8px}
+.old{color:#2c4750;margin-top:14px;background:#e6eff1;padding:10px 12px;border-radius:6px;font-size:.85rem}
+.old p{margin-top:4px}
+.solution{display:flex;gap:20px;align-items:center;margin:16px 0 22px;padding:17px 20px;background:#e1f0ed;border-radius:10px;flex-wrap:wrap}
+.solution.risk{background:var(--warm)}
+.solution.review{background:var(--gold)}
+.solution>div{flex:1;min-width:min(230px,100%);overflow-wrap:anywhere}
+.solution p{font-size:.91rem;line-height:1.6;margin-top:5px}
+.moves{display:inline-flex;gap:7px 18px;flex-wrap:wrap;align-items:center;font-size:.92rem}
+.moves code{color:#074d4d}
+.tablebox{background:#fff;border-radius:12px;border:1px solid var(--edge);overflow:hidden}
+.tabletop{padding:16px 20px}
+.find{margin-left:auto;display:flex;align-items:center;gap:7px;min-width:0;border:1px solid #c3d3d6;border-radius:6px;color:var(--muted);padding:6px 9px}
+.find input{width:184px;max-width:100%;min-width:0;border:0;font-size:.88rem;outline:0;color:var(--ink)}
+.find input::placeholder{color:#586f78}
+.find:focus-within{outline:2px solid #16879e;outline-offset:1px}
+.scroll{overflow:auto}
+table{width:100%;text-align:left;border-collapse:collapse;font-size:.9rem}
+td,th{padding:11px 13px;border-top:1px solid #e2ebeb;line-height:1.5;overflow-wrap:anywhere}
+th{color:var(--muted);background:#f5f9f9;font-size:.83rem;font-weight:560;white-space:nowrap}
+td:first-child,th:first-child{padding-left:20px}
+td:last-child{font-size:.865rem;min-width:165px}
+td:not(:last-child){min-width:72px}
+td .state{font-size:.84rem}
+td button{font:600 .91rem var(--mono);color:var(--accent);text-decoration:underline;text-underline-offset:4px;min-height:24px}
+tbody tr:hover{background:#f5fafa}
+tr.selected{background:#edf6f5}
+#empty{padding:24px;color:var(--muted);text-align:center}
+details,footer{font-size:.85rem;color:var(--muted);margin-top:18px}
+summary{width:fit-content;color:var(--accent);font-weight:590}
+#sourceText{overflow-wrap:anywhere;line-height:1.8;margin-top:8px}
+#changes{margin:-2px 0 20px;padding:0 5px;overflow-wrap:anywhere}
+#changes summary{font-size:.91rem}
+.change{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;margin-top:8px}
+.change code{font-size:.9rem;color:var(--ink)}
+.change button{color:var(--accent);text-decoration:underline;text-underline-offset:3px;min-height:26px}
+footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid var(--edge);padding-top:13px}
+#digest{font-family:var(--mono)}
+@media(min-width:1600px){.inspect{grid-template-columns:minmax(0,1fr) 330px}main{padding:34px 42px}}
+@media(max-width:1350px){.workspace{grid-template-columns:220px minmax(0,1fr)}main{padding:24px 20px}.inspect{grid-template-columns:minmax(0,1fr) 270px}#evidence{padding:16px}}
+@media(max-width:1170px){
+  .workspace{display:block}nav{display:none}.compact-switch{display:flex;align-items:center;gap:12px;margin-bottom:17px;font-size:.9rem;color:var(--muted)}
+  main{padding:20px 23px}.compact-switch select{color:var(--ink);font-weight:560}
+}
+@media(max-width:870px){
+  .inspect{grid-template-columns:100%}#evidence{border-left:0;border-top:1px solid var(--edge);display:grid;grid-template-columns:1fr 1fr;gap:0 20px;padding:18px 21px}
+  .ev-name,.issuecopy,.old{grid-column:1/-1}.heading{gap:13px}.heading h1{font-size:1.43rem}
+  .mast{padding:0 19px;gap:18px}.name b{display:none}
+}
+@media(max-width:620px){
+  .mast{height:56px;padding:0 13px;gap:10px}.name{gap:5px}.name strong{font-size:1.08rem}.name svg{width:26px}
+  #project{display:none}.tools button{padding:7px 9px;font-size:.83rem}
+  main{padding:16px 12px}.compact-switch{display:grid;grid-template-columns:auto minmax(0,1fr)}
+  .heading h1{font-size:1.34rem}.heading{margin-bottom:15px}
+  #viewSwitcher button{padding:5px 10px}.diagramtop,.tabletop{padding:14px 12px;gap:8px}
+  #graphic{padding:0 10px}.board{font-size:.84rem}.board small{font-size:.77rem}
+  #hint{padding:10px 12px;font-size:.82rem}.wiring{min-width:0}
+  #evidence{padding:14px 12px;gap:0 12px}.solution{padding:14px;gap:12px}.endpoint h3{gap:3px 8px}
+  .find{width:100%;margin-top:4px}.find input{flex:1}.tabletop{flex-wrap:wrap}
+  #trial{padding:10px}#trial select{max-width:calc(50% - 5px);flex:auto}.old{padding:8px}.solution button{width:100%}
+}
+@media print{
+  :root{font-size:11px;background:#fff}nav,.tools,.compact-switch,#viewSwitcher,#filterWrap,.solution button,.find,#trial,#hint{display:none!important}
+  .mast{background:#fff;color:var(--ink);height:auto;padding:0 0 12px}.name b,#project{color:var(--ink)}
+  .workspace{display:block}main{padding:0}.inspect{display:grid;grid-template-columns:minmax(0,1fr) 200px;break-inside:avoid}
+  #graphic,.scroll,.tablebox{overflow:visible;max-height:none}.wiring{min-width:0}.diagramtop,#graphic,#evidence{padding:8px}
+  .wiring .dim{opacity:1}#evidence{display:block}td,th{padding:5px!important;min-width:0!important}tr,.solution{break-inside:avoid}
+  .solution{border:1px solid var(--edge);padding:10px;margin:10px 0}.heading{margin-bottom:9px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="name">
+    <svg width="34" height="30" viewBox="0 0 34 30" fill="none" aria-hidden="true">
+      <g stroke="currentColor" stroke-width="3.1" stroke-linecap="round"><path d="M4 5h4c9 0 9 20 18 20h4M4 25h4c9 0 9-20 18-20h4"/><path d="M4 15h6m14 0h6" stroke="#ffbf75"/></g>
+    </svg>
+    <strong>线序镜</strong><b>PinWeave</b>
+  </div>
+  <div id="project"></div>
+  <div class="tools">
+    <button id="export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>导出当前接线</button>
+    <button id="print" aria-label="打印当前报告" title="打印当前报告"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg></button>
+  </div>
+</header>
+<div class="workspace">
+  <nav aria-label="选择核对案例">
+    <h2>核对案例 <span id="caseCount"></span></h2>
+    <div id="cases"></div>
+    <div class="navnote">
+      <strong>离线报告 · v1.0.0</strong>
+      结果来自本地网表和接口约定。试接只改变当前视图。
+    </div>
+  </nav>
+  <main>
+    <label class="compact-switch">核对案例 <select id="selector" aria-label="核对案例"></select></label>
+    <div class="heading">
+      <div><h1 id="title"></h1><div id="summary" aria-live="polite"></div></div>
+      <div id="viewSwitcher" role="group" aria-label="接线版本"></div>
+    </div>
+    <div class="inspect">
+      <section class="diagram" aria-labelledby="diagramTitle">
+        <div class="diagramtop">
+          <h2 id="diagramTitle">线序图</h2>
+          <span id="wiringLabel"></span>
+          <label id="filterWrap"><input type="checkbox" id="filter">突出异常</label>
+        </div>
+        <div id="trial" hidden></div>
+        <div id="graphic"></div>
+        <div id="hint"></div>
+      </section>
+      <aside id="evidence" aria-label="选中线路的核对依据"></aside>
+    </div>
+    <section class="solution" id="solution"></section>
+    <details id="changes" hidden><summary id="changeTitle"></summary><div id="changeBody"></div></details>
+    <section class="tablebox">
+      <div class="tabletop">
+        <h2>接线明细</h2><span id="caption"></span>
+        <label class="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input type="search" id="search" placeholder="搜索线号、网络或端点" aria-label="搜索线号、网络或端点"></label>
+      </div>
+      <div class="scroll"><table><thead><tr><th>线号</th><th>A 端</th><th>A 网络</th><th>B 端</th><th>B 网络</th><th>检查结果</th><th>依据</th></tr></thead><tbody id="table"></tbody></table></div>
+      <div id="empty" hidden></div>
+    </section>
+    <details id="sources"><summary>工程来源与核对范围</summary><div id="sourceText"></div></details>
+    <footer><span>按原理图针号核对，不表示插头观察方向。实际接线前请复核器件手册和通断。</span><span id="digest"></span></footer>
+  </main>
+</div>
+<noscript>交互线序图需要启用 JavaScript。也可以打开同目录中的 wiring.csv 和 report.json 查看结果。</noscript>
+<script id="payload" type="application/json">{"format":"pinweave-report/1","title":"六芯调试线束","cases":[{"id":"revision","title":"外设换版，沿用旧线束","a":{"id":"Host33","title":"主控板 · 3.3 V","ref":"J1","part":"B6B-XH-A(LF)(SN)","source":"Host33.json","digest":"f940092ae433e01122b86dcfbdb92cdfef63f2af6d91eb3bd8db5a4bdc581fa2","contract":"head33","contacts":{"1":{"pin":"1","net":"BUS_3V3","peers":["C1.1","H1.1","R1.1","R2.1"],"rule":{"role":"supply","signal":"VCC","via":["H1.1","R1.1","R2.1"],"drive":[3.1,3.5]}},"2":{"pin":"2","net":"GND","peers":["C1.2","H1.2"],"rule":{"role":"ground","signal":"0V","via":["H1.2"]}},"3":{"pin":"3","net":"HOST_TX","peers":["H1.3"],"rule":{"role":"out","signal":"UART1","via":["H1.3"],"drive":[3.1,3.5]}},"4":{"pin":"4","net":"HOST_RX","peers":["H1.4"],"rule":{"role":"in","signal":"UART1","via":["H1.4"],"accept":[3,3.6]}},"5":{"pin":"5","net":"I2C_SCL","peers":["H1.5","R1.2"],"rule":{"role":"bus","signal":"I2C.SCL","via":["H1.5","R1.2"],"drive":[3.1,3.5],"accept":[3,5.25]}},"6":{"pin":"6","net":"I2C_SDA","peers":["H1.6","R2.2"],"rule":{"role":"bus","signal":"I2C.SDA","via":["H1.6","R2.2"],"drive":[3.1,3.5],"accept":[3,5.25]}}}},"b":{"id":"NodeB","title":"外设板 · Rev B","ref":"J1","part":"B6B-XH-A(LF)(SN)","source":"NodeB.json","digest":"4e20e85398b99b7d4aec83b21452770af0b1a2ecce090fda98b51967d6b1010a","contract":"node","contacts":{"1":{"pin":"1","net":"VIN","peers":["C1.1","H1.1"],"rule":{"role":"load","signal":"VCC","via":["H1.1"],"accept":[3,3.6]}},"2":{"pin":"2","net":"DGND","peers":["C1.2","H1.2"],"rule":{"role":"ground","signal":"0V","via":["H1.2"]}},"3":{"pin":"3","net":"UART_TX","peers":["H1.4"],"rule":{"role":"out","signal":"UART1","via":["H1.4"],"drive":[3.1,3.5]}},"4":{"pin":"4","net":"UART_RX","peers":["H1.3"],"rule":{"role":"in","signal":"UART1","via":["H1.3"],"accept":[3,3.6]}},"5":{"pin":"5","net":"CLK","peers":["H1.5"],"rule":{"role":"bus","signal":"I2C.SCL","via":["H1.5"],"accept":[3,3.6]}},"6":{"pin":"6","net":"DATA","peers":["H1.6"],"rule":{"role":"bus","signal":"I2C.SDA","via":["H1.6"],"accept":[3,3.6]}}}},"wires":[{"id":"W01","a":"1","b":"1","locked":false},{"id":"W02","a":"2","b":"2","locked":false},{"id":"W03","a":"3","b":"3","locked":false},{"id":"W04","a":"4","b":"4","locked":false},{"id":"W05","a":"5","b":"5","locked":false},{"id":"W06","a":"6","b":"6","locked":false}],"cable":"direct","baseline":"straight","result":{"state":"FAIL","counts":{"PASS":4,"FAIL":2,"REVIEW":0},"lines":[{"id":"W01","a":"1","b":"1","locked":false,"state":"PASS","issues":[]},{"id":"W02","a":"2","b":"2","locked":false,"state":"PASS","issues":[]},{"id":"W03","a":"3","b":"3","locked":false,"state":"FAIL","issues":[{"code":"DRIVE_CLASH","text":"两个输出直接相连，存在驱动冲突","state":"FAIL"}]},{"id":"W04","a":"4","b":"4","locked":false,"state":"FAIL","issues":[{"code":"NO_DRIVER","text":"两端均为输入，缺少驱动源","state":"FAIL"}]},{"id":"W05","a":"5","b":"5","locked":false,"state":"PASS","issues":[]},{"id":"W06","a":"6","b":"6","locked":false,"state":"PASS","issues":[]}],"unwired":[]},"plan":{"kind":"unique","count":2,"candidate":{"moves":[{"id":"W03","a":"3","from":"3","to":"4"},{"id":"W04","a":"4","from":"4","to":"3"}],"recheck":{"state":"PASS","counts":{"PASS":6,"FAIL":0,"REVIEW":0},"lines":[{"id":"W01","a":"1","b":"1","locked":false,"state":"PASS","issues":[]},{"id":"W02","a":"2","b":"2","locked":false,"state":"PASS","issues":[]},{"id":"W03","a":"3","b":"4","locked":false,"state":"PASS","issues":[]},{"id":"W04","a":"4","b":"3","locked":false,"state":"PASS","issues":[]},{"id":"W05","a":"5","b":"5","locked":false,"state":"PASS","issues":[]},{"id":"W06","a":"6","b":"6","locked":false,"state":"PASS","issues":[]}],"unwired":[]}},"note":"只需移动 B 端 2 根线。候选已逐线复验，实际接线前仍须核对针号。"},"delta":{"id":"straight","title":"原版直通","state":"PASS","sources":{"a":{"ref":"J1","source":"Host33.json","digest":"f940092ae433e01122b86dcfbdb92cdfef63f2af6d91eb3bd8db5a4bdc581fa2","title":"主控板 · 3.3 V"},"b":{"ref":"J1","source":"NodeA.json","digest":"f404e7aeae161601f8c3d5fef7406609450bb684d63158adbf68eee3d6ab6957","title":"外设板 · Rev A"}},"pins":[{"side":"b","pin":"3","reason":"endpoints","old":{"pin":"3","net":"UART_RX","peers":["H1.3"],"rule":{"role":"in","signal":"UART1","via":["H1.3"],"accept":[3,3.6]}},"new":{"pin":"3","net":"UART_TX","peers":["H1.4"],"rule":{"role":"out","signal":"UART1","via":["H1.4"],"drive":[3.1,3.5]}}},{"side":"b","pin":"4","reason":"endpoints","old":{"pin":"4","net":"UART_TX","peers":["H1.4"],"rule":{"role":"out","signal":"UART1","via":["H1.4"],"drive":[3.1,3.5]}},"new":{"pin":"4","net":"UART_RX","peers":["H1.3"],"rule":{"role":"in","signal":"UART1","via":["H1.3"],"accept":[3,3.6]}}}],"wires":[{"id":"W03","was":{"id":"W03","a":"3","b":"3","locked":false,"state":"PASS","issues":[]},"now":{"id":"W03","a":"3","b":"3","locked":false,"state":"FAIL","issues":[{"code":"DRIVE_CLASH","text":"两个输出直接相连，存在驱动冲突","state":"FAIL"}]}},{"id":"W04","was":{"id":"W04","a":"4","b":"4","locked":false,"state":"PASS","issues":[]},"now":{"id":"W04","a":"4","b":"4","locked":false,"state":"FAIL","issues":[{"code":"NO_DRIVER","text":"两端均为输入，缺少驱动源","state":"FAIL"}]}}]},"fingerprint":"0e800814271a4c0cad1c119f109db9f4d482f4663cc8ba78878498755d30982d","matrix":{"1":{"1":{"state":"PASS","issues":[]},"2":{"state":"FAIL","issues":[{"code":"POWER_GND","text":"供电回路接到地，请核对两端极性","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"供电与输出的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"供电与输入的角色不匹配","state":"FAIL"}]},"5":{"state":"FAIL","issues":[{"code":"ROLE","text":"供电与双向总线的角色不匹配","state":"FAIL"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"供电与双向总线的角色不匹配","state":"FAIL"}]}},"2":{"1":{"state":"FAIL","issues":[{"code":"POWER_GND","text":"供电回路接到地，请核对两端极性","state":"FAIL"}]},"2":{"state":"PASS","issues":[]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"地与输出的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"地与输入的角色不匹配","state":"FAIL"}]},"5":{"state":"FAIL","issues":[{"code":"ROLE","text":"地与双向总线的角色不匹配","state":"FAIL"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"地与双向总线的角色不匹配","state":"FAIL"}]}},"3":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"输出与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"输出与地的角色不匹配","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"DRIVE_CLASH","text":"两个输出直接相连，存在驱动冲突","state":"FAIL"}]},"4":{"state":"PASS","issues":[]},"5":{"state":"FAIL","issues":[{"code":"ROLE","text":"输出与双向总线的角色不匹配","state":"FAIL"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"输出与双向总线的角色不匹配","state":"FAIL"}]}},"4":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"输入与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"输入与地的角色不匹配","state":"FAIL"}]},"3":{"state":"PASS","issues":[]},"4":{"state":"FAIL","issues":[{"code":"NO_DRIVER","text":"两端均为输入，缺少驱动源","state":"FAIL"}]},"5":{"state":"FAIL","issues":[{"code":"ROLE","text":"输入与双向总线的角色不匹配","state":"FAIL"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"输入与双向总线的角色不匹配","state":"FAIL"}]}},"5":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与地的角色不匹配","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输出的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输入的角色不匹配","state":"FAIL"}]},"5":{"state":"PASS","issues":[]},"6":{"state":"FAIL","issues":[{"code":"SIGNAL","text":"信号功能不同，I2C.SCL 与 I2C.SDA","state":"FAIL"}]}},"6":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与地的角色不匹配","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输出的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输入的角色不匹配","state":"FAIL"}]},"5":{"state":"FAIL","issues":[{"code":"SIGNAL","text":"信号功能不同，I2C.SDA 与 I2C.SCL","state":"FAIL"}]},"6":{"state":"PASS","issues":[]}}}},{"id":"straight","title":"原版直通","a":{"id":"Host33","title":"主控板 · 3.3 V","ref":"J1","part":"B6B-XH-A(LF)(SN)","source":"Host33.json","digest":"f940092ae433e01122b86dcfbdb92cdfef63f2af6d91eb3bd8db5a4bdc581fa2","contract":"head33","contacts":{"1":{"pin":"1","net":"BUS_3V3","peers":["C1.1","H1.1","R1.1","R2.1"],"rule":{"role":"supply","signal":"VCC","via":["H1.1","R1.1","R2.1"],"drive":[3.1,3.5]}},"2":{"pin":"2","net":"GND","peers":["C1.2","H1.2"],"rule":{"role":"ground","signal":"0V","via":["H1.2"]}},"3":{"pin":"3","net":"HOST_TX","peers":["H1.3"],"rule":{"role":"out","signal":"UART1","via":["H1.3"],"drive":[3.1,3.5]}},"4":{"pin":"4","net":"HOST_RX","peers":["H1.4"],"rule":{"role":"in","signal":"UART1","via":["H1.4"],"accept":[3,3.6]}},"5":{"pin":"5","net":"I2C_SCL","peers":["H1.5","R1.2"],"rule":{"role":"bus","signal":"I2C.SCL","via":["H1.5","R1.2"],"drive":[3.1,3.5],"accept":[3,5.25]}},"6":{"pin":"6","net":"I2C_SDA","peers":["H1.6","R2.2"],"rule":{"role":"bus","signal":"I2C.SDA","via":["H1.6","R2.2"],"drive":[3.1,3.5],"accept":[3,5.25]}}}},"b":{"id":"NodeA","title":"外设板 · Rev A","ref":"J1","part":"B6B-XH-A(LF)(SN)","source":"NodeA.json","digest":"f404e7aeae161601f8c3d5fef7406609450bb684d63158adbf68eee3d6ab6957","contract":"node","contacts":{"1":{"pin":"1","net":"VIN","peers":["C1.1","H1.1"],"rule":{"role":"load","signal":"VCC","via":["H1.1"],"accept":[3,3.6]}},"2":{"pin":"2","net":"DGND","peers":["C1.2","H1.2"],"rule":{"role":"ground","signal":"0V","via":["H1.2"]}},"3":{"pin":"3","net":"UART_RX","peers":["H1.3"],"rule":{"role":"in","signal":"UART1","via":["H1.3"],"accept":[3,3.6]}},"4":{"pin":"4","net":"UART_TX","peers":["H1.4"],"rule":{"role":"out","signal":"UART1","via":["H1.4"],"drive":[3.1,3.5]}},"5":{"pin":"5","net":"CLK","peers":["H1.5"],"rule":{"role":"bus","signal":"I2C.SCL","via":["H1.5"],"accept":[3,3.6]}},"6":{"pin":"6","net":"DATA","peers":["H1.6"],"rule":{"role":"bus","signal":"I2C.SDA","via":["H1.6"],"accept":[3,3.6]}}}},"wires":[{"id":"W01","a":"1","b":"1","locked":false},{"id":"W02","a":"2","b":"2","locked":false},{"id":"W03","a":"3","b":"3","locked":false},{"id":"W04","a":"4","b":"4","locked":false},{"id":"W05","a":"5","b":"5","locked":false},{"id":"W06","a":"6","b":"6","locked":false}],"cable":"direct","baseline":null,"result":{"state":"PASS","counts":{"PASS":6,"FAIL":0,"REVIEW":0},"lines":[{"id":"W01","a":"1","b":"1","locked":false,"state":"PASS","issues":[]},{"id":"W02","a":"2","b":"2","locked":false,"state":"PASS","issues":[]},{"id":"W03","a":"3","b":"3","locked":false,"state":"PASS","issues":[]},{"id":"W04","a":"4","b":"4","locked":false,"state":"PASS","issues":[]},{"id":"W05","a":"5","b":"5","locked":false,"state":"PASS","issues":[]},{"id":"W06","a":"6","b":"6","locked":false,"state":"PASS","issues":[]}],"unwired":[]},"plan":{"kind":"unchanged","note":"现有连接满足已声明的约束，无需换位。"},"fingerprint":"89ac8dfe87f8eab0ac35bf8b4bc89223a692d62350b60edfe55a51f410c3323b","matrix":{"1":{"1":{"state":"PASS","issues":[]},"2":{"state":"FAIL","issues":[{"code":"POWER_GND","text":"供电回路接到地，请核对两端极性","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"供电与输入的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"供电与输出的角色不匹配","state":"FAIL"}]},"5":{"state":"FAIL","issues":[{"code":"ROLE","text":"供电与双向总线的角色不匹配","state":"FAIL"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"供电与双向总线的角色不匹配","state":"FAIL"}]}},"2":{"1":{"state":"FAIL","issues":[{"code":"POWER_GND","text":"供电回路接到地，请核对两端极性","state":"FAIL"}]},"2":{"state":"PASS","issues":[]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"地与输入的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"地与输出的角色不匹配","state":"FAIL"}]},"5":{"state":"FAIL","issues":[{"code":"ROLE","text":"地与双向总线的角色不匹配","state":"FAIL"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"地与双向总线的角色不匹配","state":"FAIL"}]}},"3":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"输出与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"输出与地的角色不匹配","state":"FAIL"}]},"3":{"state":"PASS","issues":[]},"4":{"state":"FAIL","issues":[{"code":"DRIVE_CLASH","text":"两个输出直接相连，存在驱动冲突","state":"FAIL"}]},"5":{"state":"FAIL","issues":[{"code":"ROLE","text":"输出与双向总线的角色不匹配","state":"FAIL"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"输出与双向总线的角色不匹配","state":"FAIL"}]}},"4":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"输入与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"输入与地的角色不匹配","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"NO_DRIVER","text":"两端均为输入，缺少驱动源","state":"FAIL"}]},"4":{"state":"PASS","issues":[]},"5":{"state":"FAIL","issues":[{"code":"ROLE","text":"输入与双向总线的角色不匹配","state":"FAIL"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"输入与双向总线的角色不匹配","state":"FAIL"}]}},"5":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与地的角色不匹配","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输入的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输出的角色不匹配","state":"FAIL"}]},"5":{"state":"PASS","issues":[]},"6":{"state":"FAIL","issues":[{"code":"SIGNAL","text":"信号功能不同，I2C.SCL 与 I2C.SDA","state":"FAIL"}]}},"6":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与地的角色不匹配","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输入的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输出的角色不匹配","state":"FAIL"}]},"5":{"state":"FAIL","issues":[{"code":"SIGNAL","text":"信号功能不同，I2C.SDA 与 I2C.SCL","state":"FAIL"}]},"6":{"state":"PASS","issues":[]}}}},{"id":"power","title":"供电与地接反","a":{"id":"Host33","title":"主控板 · 3.3 V","ref":"J1","part":"B6B-XH-A(LF)(SN)","source":"Host33.json","digest":"f940092ae433e01122b86dcfbdb92cdfef63f2af6d91eb3bd8db5a4bdc581fa2","contract":"head33","contacts":{"1":{"pin":"1","net":"BUS_3V3","peers":["C1.1","H1.1","R1.1","R2.1"],"rule":{"role":"supply","signal":"VCC","via":["H1.1","R1.1","R2.1"],"drive":[3.1,3.5]}},"2":{"pin":"2","net":"GND","peers":["C1.2","H1.2"],"rule":{"role":"ground","signal":"0V","via":["H1.2"]}},"3":{"pin":"3","net":"HOST_TX","peers":["H1.3"],"rule":{"role":"out","signal":"UART1","via":["H1.3"],"drive":[3.1,3.5]}},"4":{"pin":"4","net":"HOST_RX","peers":["H1.4"],"rule":{"role":"in","signal":"UART1","via":["H1.4"],"accept":[3,3.6]}},"5":{"pin":"5","net":"I2C_SCL","peers":["H1.5","R1.2"],"rule":{"role":"bus","signal":"I2C.SCL","via":["H1.5","R1.2"],"drive":[3.1,3.5],"accept":[3,5.25]}},"6":{"pin":"6","net":"I2C_SDA","peers":["H1.6","R2.2"],"rule":{"role":"bus","signal":"I2C.SDA","via":["H1.6","R2.2"],"drive":[3.1,3.5],"accept":[3,5.25]}}}},"b":{"id":"NodeA","title":"外设板 · Rev A","ref":"J1","part":"B6B-XH-A(LF)(SN)","source":"NodeA.json","digest":"f404e7aeae161601f8c3d5fef7406609450bb684d63158adbf68eee3d6ab6957","contract":"node","contacts":{"1":{"pin":"1","net":"VIN","peers":["C1.1","H1.1"],"rule":{"role":"load","signal":"VCC","via":["H1.1"],"accept":[3,3.6]}},"2":{"pin":"2","net":"DGND","peers":["C1.2","H1.2"],"rule":{"role":"ground","signal":"0V","via":["H1.2"]}},"3":{"pin":"3","net":"UART_RX","peers":["H1.3"],"rule":{"role":"in","signal":"UART1","via":["H1.3"],"accept":[3,3.6]}},"4":{"pin":"4","net":"UART_TX","peers":["H1.4"],"rule":{"role":"out","signal":"UART1","via":["H1.4"],"drive":[3.1,3.5]}},"5":{"pin":"5","net":"CLK","peers":["H1.5"],"rule":{"role":"bus","signal":"I2C.SCL","via":["H1.5"],"accept":[3,3.6]}},"6":{"pin":"6","net":"DATA","peers":["H1.6"],"rule":{"role":"bus","signal":"I2C.SDA","via":["H1.6"],"accept":[3,3.6]}}}},"wires":[{"id":"W01","a":"1","b":"2","locked":false},{"id":"W02","a":"2","b":"1","locked":false},{"id":"W03","a":"3","b":"3","locked":false},{"id":"W04","a":"4","b":"4","locked":false},{"id":"W05","a":"5","b":"5","locked":false},{"id":"W06","a":"6","b":"6","locked":false}],"cable":"flip","baseline":null,"result":{"state":"FAIL","counts":{"PASS":4,"FAIL":2,"REVIEW":0},"lines":[{"id":"W01","a":"1","b":"2","locked":false,"state":"FAIL","issues":[{"code":"POWER_GND","text":"供电回路接到地，请核对两端极性","state":"FAIL"}]},{"id":"W02","a":"2","b":"1","locked":false,"state":"FAIL","issues":[{"code":"POWER_GND","text":"供电回路接到地，请核对两端极性","state":"FAIL"}]},{"id":"W03","a":"3","b":"3","locked":false,"state":"PASS","issues":[]},{"id":"W04","a":"4","b":"4","locked":false,"state":"PASS","issues":[]},{"id":"W05","a":"5","b":"5","locked":false,"state":"PASS","issues":[]},{"id":"W06","a":"6","b":"6","locked":false,"state":"PASS","issues":[]}],"unwired":[]},"plan":{"kind":"unique","count":2,"candidate":{"moves":[{"id":"W01","a":"1","from":"2","to":"1"},{"id":"W02","a":"2","from":"1","to":"2"}],"recheck":{"state":"PASS","counts":{"PASS":6,"FAIL":0,"REVIEW":0},"lines":[{"id":"W01","a":"1","b":"1","locked":false,"state":"PASS","issues":[]},{"id":"W02","a":"2","b":"2","locked":false,"state":"PASS","issues":[]},{"id":"W03","a":"3","b":"3","locked":false,"state":"PASS","issues":[]},{"id":"W04","a":"4","b":"4","locked":false,"state":"PASS","issues":[]},{"id":"W05","a":"5","b":"5","locked":false,"state":"PASS","issues":[]},{"id":"W06","a":"6","b":"6","locked":false,"state":"PASS","issues":[]}],"unwired":[]}},"note":"只需移动 B 端 2 根线。候选已逐线复验，实际接线前仍须核对针号。"},"fingerprint":"1ccf4bcee4496eedffa33a1872c42415e2a1543a40dfced659a7216eec27891c","matrix":{"1":{"1":{"state":"PASS","issues":[]},"2":{"state":"FAIL","issues":[{"code":"POWER_GND","text":"供电回路接到地，请核对两端极性","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"供电与输入的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"供电与输出的角色不匹配","state":"FAIL"}]},"5":{"state":"FAIL","issues":[{"code":"ROLE","text":"供电与双向总线的角色不匹配","state":"FAIL"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"供电与双向总线的角色不匹配","state":"FAIL"}]}},"2":{"1":{"state":"FAIL","issues":[{"code":"POWER_GND","text":"供电回路接到地，请核对两端极性","state":"FAIL"}]},"2":{"state":"PASS","issues":[]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"地与输入的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"地与输出的角色不匹配","state":"FAIL"}]},"5":{"state":"FAIL","issues":[{"code":"ROLE","text":"地与双向总线的角色不匹配","state":"FAIL"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"地与双向总线的角色不匹配","state":"FAIL"}]}},"3":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"输出与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"输出与地的角色不匹配","state":"FAIL"}]},"3":{"state":"PASS","issues":[]},"4":{"state":"FAIL","issues":[{"code":"DRIVE_CLASH","text":"两个输出直接相连，存在驱动冲突","state":"FAIL"}]},"5":{"state":"FAIL","issues":[{"code":"ROLE","text":"输出与双向总线的角色不匹配","state":"FAIL"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"输出与双向总线的角色不匹配","state":"FAIL"}]}},"4":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"输入与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"输入与地的角色不匹配","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"NO_DRIVER","text":"两端均为输入，缺少驱动源","state":"FAIL"}]},"4":{"state":"PASS","issues":[]},"5":{"state":"FAIL","issues":[{"code":"ROLE","text":"输入与双向总线的角色不匹配","state":"FAIL"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"输入与双向总线的角色不匹配","state":"FAIL"}]}},"5":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与地的角色不匹配","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输入的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输出的角色不匹配","state":"FAIL"}]},"5":{"state":"PASS","issues":[]},"6":{"state":"FAIL","issues":[{"code":"SIGNAL","text":"信号功能不同，I2C.SCL 与 I2C.SDA","state":"FAIL"}]}},"6":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与地的角色不匹配","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输入的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输出的角色不匹配","state":"FAIL"}]},"5":{"state":"FAIL","issues":[{"code":"SIGNAL","text":"信号功能不同，I2C.SDA 与 I2C.SCL","state":"FAIL"}]},"6":{"state":"PASS","issues":[]}}}},{"id":"voltage","title":"主控改为 5 V","a":{"id":"Host50","title":"主控板 · 5 V","ref":"J1","part":"B6B-XH-A(LF)(SN)","source":"Host50.json","digest":"f938f3f7627da4bbdef129f5efacb40bc091bc18df61e61f14f70462a7a83ac1","contract":"head50","contacts":{"1":{"pin":"1","net":"BUS_5V","peers":["C1.1","H1.1","R1.1","R2.1"],"rule":{"role":"supply","signal":"VCC","via":["H1.1","R1.1","R2.1"],"drive":[4.75,5.25]}},"2":{"pin":"2","net":"GND","peers":["C1.2","H1.2"],"rule":{"role":"ground","signal":"0V","via":["H1.2"]}},"3":{"pin":"3","net":"HOST_TX","peers":["H1.3"],"rule":{"role":"out","signal":"UART1","via":["H1.3"],"drive":[3.1,3.5]}},"4":{"pin":"4","net":"HOST_RX","peers":["H1.4"],"rule":{"role":"in","signal":"UART1","via":["H1.4"],"accept":[3,3.6]}},"5":{"pin":"5","net":"I2C_SCL","peers":["H1.5","R1.2"],"rule":{"role":"bus","signal":"I2C.SCL","via":["H1.5","R1.2"],"drive":[4.75,5.25],"accept":[3,5.25]}},"6":{"pin":"6","net":"I2C_SDA","peers":["H1.6","R2.2"],"rule":{"role":"bus","signal":"I2C.SDA","via":["H1.6","R2.2"],"drive":[4.75,5.25],"accept":[3,5.25]}}}},"b":{"id":"NodeA","title":"外设板 · Rev A","ref":"J1","part":"B6B-XH-A(LF)(SN)","source":"NodeA.json","digest":"f404e7aeae161601f8c3d5fef7406609450bb684d63158adbf68eee3d6ab6957","contract":"node","contacts":{"1":{"pin":"1","net":"VIN","peers":["C1.1","H1.1"],"rule":{"role":"load","signal":"VCC","via":["H1.1"],"accept":[3,3.6]}},"2":{"pin":"2","net":"DGND","peers":["C1.2","H1.2"],"rule":{"role":"ground","signal":"0V","via":["H1.2"]}},"3":{"pin":"3","net":"UART_RX","peers":["H1.3"],"rule":{"role":"in","signal":"UART1","via":["H1.3"],"accept":[3,3.6]}},"4":{"pin":"4","net":"UART_TX","peers":["H1.4"],"rule":{"role":"out","signal":"UART1","via":["H1.4"],"drive":[3.1,3.5]}},"5":{"pin":"5","net":"CLK","peers":["H1.5"],"rule":{"role":"bus","signal":"I2C.SCL","via":["H1.5"],"accept":[3,3.6]}},"6":{"pin":"6","net":"DATA","peers":["H1.6"],"rule":{"role":"bus","signal":"I2C.SDA","via":["H1.6"],"accept":[3,3.6]}}}},"wires":[{"id":"W01","a":"1","b":"1","locked":false},{"id":"W02","a":"2","b":"2","locked":false},{"id":"W03","a":"3","b":"3","locked":false},{"id":"W04","a":"4","b":"4","locked":false},{"id":"W05","a":"5","b":"5","locked":false},{"id":"W06","a":"6","b":"6","locked":false}],"cable":"direct","baseline":"straight","result":{"state":"FAIL","counts":{"PASS":3,"FAIL":3,"REVIEW":0},"lines":[{"id":"W01","a":"1","b":"1","locked":false,"state":"FAIL","issues":[{"code":"VOLTAGE","text":"A → B 提供 4.75–5.25 V，超出允许的 3–3.6 V","state":"FAIL"}]},{"id":"W02","a":"2","b":"2","locked":false,"state":"PASS","issues":[]},{"id":"W03","a":"3","b":"3","locked":false,"state":"PASS","issues":[]},{"id":"W04","a":"4","b":"4","locked":false,"state":"PASS","issues":[]},{"id":"W05","a":"5","b":"5","locked":false,"state":"FAIL","issues":[{"code":"VOLTAGE","text":"A 端上拉 → B 提供 4.75–5.25 V，超出允许的 3–3.6 V","state":"FAIL"}]},{"id":"W06","a":"6","b":"6","locked":false,"state":"FAIL","issues":[{"code":"VOLTAGE","text":"A 端上拉 → B 提供 4.75–5.25 V，超出允许的 3–3.6 V","state":"FAIL"}]}],"unwired":[]},"plan":{"kind":"impossible","note":"W01 在 B 端没有兼容的针位。换位无法改变电压。请核对供电、上拉来源和接收范围。","wire_ids":["W01"],"eligible_pins":[]},"delta":{"id":"straight","title":"原版直通","state":"PASS","sources":{"a":{"ref":"J1","source":"Host33.json","digest":"f940092ae433e01122b86dcfbdb92cdfef63f2af6d91eb3bd8db5a4bdc581fa2","title":"主控板 · 3.3 V"},"b":{"ref":"J1","source":"NodeA.json","digest":"f404e7aeae161601f8c3d5fef7406609450bb684d63158adbf68eee3d6ab6957","title":"外设板 · Rev A"}},"pins":[{"side":"a","pin":"1","reason":"contract","old":{"pin":"1","net":"BUS_3V3","peers":["C1.1","H1.1","R1.1","R2.1"],"rule":{"role":"supply","signal":"VCC","via":["H1.1","R1.1","R2.1"],"drive":[3.1,3.5]}},"new":{"pin":"1","net":"BUS_5V","peers":["C1.1","H1.1","R1.1","R2.1"],"rule":{"role":"supply","signal":"VCC","via":["H1.1","R1.1","R2.1"],"drive":[4.75,5.25]}}},{"side":"a","pin":"5","reason":"contract","old":{"pin":"5","net":"I2C_SCL","peers":["H1.5","R1.2"],"rule":{"role":"bus","signal":"I2C.SCL","via":["H1.5","R1.2"],"drive":[3.1,3.5],"accept":[3,5.25]}},"new":{"pin":"5","net":"I2C_SCL","peers":["H1.5","R1.2"],"rule":{"role":"bus","signal":"I2C.SCL","via":["H1.5","R1.2"],"drive":[4.75,5.25],"accept":[3,5.25]}}},{"side":"a","pin":"6","reason":"contract","old":{"pin":"6","net":"I2C_SDA","peers":["H1.6","R2.2"],"rule":{"role":"bus","signal":"I2C.SDA","via":["H1.6","R2.2"],"drive":[3.1,3.5],"accept":[3,5.25]}},"new":{"pin":"6","net":"I2C_SDA","peers":["H1.6","R2.2"],"rule":{"role":"bus","signal":"I2C.SDA","via":["H1.6","R2.2"],"drive":[4.75,5.25],"accept":[3,5.25]}}}],"wires":[{"id":"W01","was":{"id":"W01","a":"1","b":"1","locked":false,"state":"PASS","issues":[]},"now":{"id":"W01","a":"1","b":"1","locked":false,"state":"FAIL","issues":[{"code":"VOLTAGE","text":"A → B 提供 4.75–5.25 V，超出允许的 3–3.6 V","state":"FAIL"}]}},{"id":"W05","was":{"id":"W05","a":"5","b":"5","locked":false,"state":"PASS","issues":[]},"now":{"id":"W05","a":"5","b":"5","locked":false,"state":"FAIL","issues":[{"code":"VOLTAGE","text":"A 端上拉 → B 提供 4.75–5.25 V，超出允许的 3–3.6 V","state":"FAIL"}]}},{"id":"W06","was":{"id":"W06","a":"6","b":"6","locked":false,"state":"PASS","issues":[]},"now":{"id":"W06","a":"6","b":"6","locked":false,"state":"FAIL","issues":[{"code":"VOLTAGE","text":"A 端上拉 → B 提供 4.75–5.25 V，超出允许的 3–3.6 V","state":"FAIL"}]}}]},"fingerprint":"6484261b746f7222e1e0161d8b87c3af4975021a938368aeacfad73747d0e0fa","matrix":{"1":{"1":{"state":"FAIL","issues":[{"code":"VOLTAGE","text":"A → B 提供 4.75–5.25 V，超出允许的 3–3.6 V","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"POWER_GND","text":"供电回路接到地，请核对两端极性","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"供电与输入的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"供电与输出的角色不匹配","state":"FAIL"}]},"5":{"state":"FAIL","issues":[{"code":"ROLE","text":"供电与双向总线的角色不匹配","state":"FAIL"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"供电与双向总线的角色不匹配","state":"FAIL"}]}},"2":{"1":{"state":"FAIL","issues":[{"code":"POWER_GND","text":"供电回路接到地，请核对两端极性","state":"FAIL"}]},"2":{"state":"PASS","issues":[]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"地与输入的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"地与输出的角色不匹配","state":"FAIL"}]},"5":{"state":"FAIL","issues":[{"code":"ROLE","text":"地与双向总线的角色不匹配","state":"FAIL"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"地与双向总线的角色不匹配","state":"FAIL"}]}},"3":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"输出与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"输出与地的角色不匹配","state":"FAIL"}]},"3":{"state":"PASS","issues":[]},"4":{"state":"FAIL","issues":[{"code":"DRIVE_CLASH","text":"两个输出直接相连，存在驱动冲突","state":"FAIL"}]},"5":{"state":"FAIL","issues":[{"code":"ROLE","text":"输出与双向总线的角色不匹配","state":"FAIL"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"输出与双向总线的角色不匹配","state":"FAIL"}]}},"4":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"输入与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"输入与地的角色不匹配","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"NO_DRIVER","text":"两端均为输入，缺少驱动源","state":"FAIL"}]},"4":{"state":"PASS","issues":[]},"5":{"state":"FAIL","issues":[{"code":"ROLE","text":"输入与双向总线的角色不匹配","state":"FAIL"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"输入与双向总线的角色不匹配","state":"FAIL"}]}},"5":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与地的角色不匹配","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输入的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输出的角色不匹配","state":"FAIL"}]},"5":{"state":"FAIL","issues":[{"code":"VOLTAGE","text":"A 端上拉 → B 提供 4.75–5.25 V，超出允许的 3–3.6 V","state":"FAIL"}]},"6":{"state":"FAIL","issues":[{"code":"SIGNAL","text":"信号功能不同，I2C.SCL 与 I2C.SDA","state":"FAIL"},{"code":"VOLTAGE","text":"A 端上拉 → B 提供 4.75–5.25 V，超出允许的 3–3.6 V","state":"FAIL"}]}},"6":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与地的角色不匹配","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输入的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输出的角色不匹配","state":"FAIL"}]},"5":{"state":"FAIL","issues":[{"code":"SIGNAL","text":"信号功能不同，I2C.SDA 与 I2C.SCL","state":"FAIL"},{"code":"VOLTAGE","text":"A 端上拉 → B 提供 4.75–5.25 V，超出允许的 3–3.6 V","state":"FAIL"}]},"6":{"state":"FAIL","issues":[{"code":"VOLTAGE","text":"A 端上拉 → B 提供 4.75–5.25 V，超出允许的 3–3.6 V","state":"FAIL"}]}}}},{"id":"repaired","title":"换位后复验","a":{"id":"Host33","title":"主控板 · 3.3 V","ref":"J1","part":"B6B-XH-A(LF)(SN)","source":"Host33.json","digest":"f940092ae433e01122b86dcfbdb92cdfef63f2af6d91eb3bd8db5a4bdc581fa2","contract":"head33","contacts":{"1":{"pin":"1","net":"BUS_3V3","peers":["C1.1","H1.1","R1.1","R2.1"],"rule":{"role":"supply","signal":"VCC","via":["H1.1","R1.1","R2.1"],"drive":[3.1,3.5]}},"2":{"pin":"2","net":"GND","peers":["C1.2","H1.2"],"rule":{"role":"ground","signal":"0V","via":["H1.2"]}},"3":{"pin":"3","net":"HOST_TX","peers":["H1.3"],"rule":{"role":"out","signal":"UART1","via":["H1.3"],"drive":[3.1,3.5]}},"4":{"pin":"4","net":"HOST_RX","peers":["H1.4"],"rule":{"role":"in","signal":"UART1","via":["H1.4"],"accept":[3,3.6]}},"5":{"pin":"5","net":"I2C_SCL","peers":["H1.5","R1.2"],"rule":{"role":"bus","signal":"I2C.SCL","via":["H1.5","R1.2"],"drive":[3.1,3.5],"accept":[3,5.25]}},"6":{"pin":"6","net":"I2C_SDA","peers":["H1.6","R2.2"],"rule":{"role":"bus","signal":"I2C.SDA","via":["H1.6","R2.2"],"drive":[3.1,3.5],"accept":[3,5.25]}}}},"b":{"id":"NodeB","title":"外设板 · Rev B","ref":"J1","part":"B6B-XH-A(LF)(SN)","source":"NodeB.json","digest":"4e20e85398b99b7d4aec83b21452770af0b1a2ecce090fda98b51967d6b1010a","contract":"node","contacts":{"1":{"pin":"1","net":"VIN","peers":["C1.1","H1.1"],"rule":{"role":"load","signal":"VCC","via":["H1.1"],"accept":[3,3.6]}},"2":{"pin":"2","net":"DGND","peers":["C1.2","H1.2"],"rule":{"role":"ground","signal":"0V","via":["H1.2"]}},"3":{"pin":"3","net":"UART_TX","peers":["H1.4"],"rule":{"role":"out","signal":"UART1","via":["H1.4"],"drive":[3.1,3.5]}},"4":{"pin":"4","net":"UART_RX","peers":["H1.3"],"rule":{"role":"in","signal":"UART1","via":["H1.3"],"accept":[3,3.6]}},"5":{"pin":"5","net":"CLK","peers":["H1.5"],"rule":{"role":"bus","signal":"I2C.SCL","via":["H1.5"],"accept":[3,3.6]}},"6":{"pin":"6","net":"DATA","peers":["H1.6"],"rule":{"role":"bus","signal":"I2C.SDA","via":["H1.6"],"accept":[3,3.6]}}}},"wires":[{"id":"W01","a":"1","b":"1","locked":false},{"id":"W02","a":"2","b":"2","locked":false},{"id":"W03","a":"3","b":"4","locked":false},{"id":"W04","a":"4","b":"3","locked":false},{"id":"W05","a":"5","b":"5","locked":false},{"id":"W06","a":"6","b":"6","locked":false}],"cable":"cross","baseline":"revision","result":{"state":"PASS","counts":{"PASS":6,"FAIL":0,"REVIEW":0},"lines":[{"id":"W01","a":"1","b":"1","locked":false,"state":"PASS","issues":[]},{"id":"W02","a":"2","b":"2","locked":false,"state":"PASS","issues":[]},{"id":"W03","a":"3","b":"4","locked":false,"state":"PASS","issues":[]},{"id":"W04","a":"4","b":"3","locked":false,"state":"PASS","issues":[]},{"id":"W05","a":"5","b":"5","locked":false,"state":"PASS","issues":[]},{"id":"W06","a":"6","b":"6","locked":false,"state":"PASS","issues":[]}],"unwired":[]},"plan":{"kind":"unchanged","note":"现有连接满足已声明的约束，无需换位。"},"delta":{"id":"revision","title":"外设换版，沿用旧线束","state":"FAIL","sources":{"a":{"ref":"J1","source":"Host33.json","digest":"f940092ae433e01122b86dcfbdb92cdfef63f2af6d91eb3bd8db5a4bdc581fa2","title":"主控板 · 3.3 V"},"b":{"ref":"J1","source":"NodeB.json","digest":"4e20e85398b99b7d4aec83b21452770af0b1a2ecce090fda98b51967d6b1010a","title":"外设板 · Rev B"}},"pins":[],"wires":[{"id":"W03","was":{"id":"W03","a":"3","b":"3","locked":false,"state":"FAIL","issues":[{"code":"DRIVE_CLASH","text":"两个输出直接相连，存在驱动冲突","state":"FAIL"}]},"now":{"id":"W03","a":"3","b":"4","locked":false,"state":"PASS","issues":[]}},{"id":"W04","was":{"id":"W04","a":"4","b":"4","locked":false,"state":"FAIL","issues":[{"code":"NO_DRIVER","text":"两端均为输入，缺少驱动源","state":"FAIL"}]},"now":{"id":"W04","a":"4","b":"3","locked":false,"state":"PASS","issues":[]}}]},"fingerprint":"63598003136e4296a3542355ea9bf475a2702577e553ee06517e245ad33d798c","matrix":{"1":{"1":{"state":"PASS","issues":[]},"2":{"state":"FAIL","issues":[{"code":"POWER_GND","text":"供电回路接到地，请核对两端极性","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"供电与输出的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"供电与输入的角色不匹配","state":"FAIL"}]},"5":{"state":"FAIL","issues":[{"code":"ROLE","text":"供电与双向总线的角色不匹配","state":"FAIL"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"供电与双向总线的角色不匹配","state":"FAIL"}]}},"2":{"1":{"state":"FAIL","issues":[{"code":"POWER_GND","text":"供电回路接到地，请核对两端极性","state":"FAIL"}]},"2":{"state":"PASS","issues":[]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"地与输出的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"地与输入的角色不匹配","state":"FAIL"}]},"5":{"state":"FAIL","issues":[{"code":"ROLE","text":"地与双向总线的角色不匹配","state":"FAIL"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"地与双向总线的角色不匹配","state":"FAIL"}]}},"3":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"输出与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"输出与地的角色不匹配","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"DRIVE_CLASH","text":"两个输出直接相连，存在驱动冲突","state":"FAIL"}]},"4":{"state":"PASS","issues":[]},"5":{"state":"FAIL","issues":[{"code":"ROLE","text":"输出与双向总线的角色不匹配","state":"FAIL"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"输出与双向总线的角色不匹配","state":"FAIL"}]}},"4":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"输入与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"输入与地的角色不匹配","state":"FAIL"}]},"3":{"state":"PASS","issues":[]},"4":{"state":"FAIL","issues":[{"code":"NO_DRIVER","text":"两端均为输入，缺少驱动源","state":"FAIL"}]},"5":{"state":"FAIL","issues":[{"code":"ROLE","text":"输入与双向总线的角色不匹配","state":"FAIL"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"输入与双向总线的角色不匹配","state":"FAIL"}]}},"5":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与地的角色不匹配","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输出的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输入的角色不匹配","state":"FAIL"}]},"5":{"state":"PASS","issues":[]},"6":{"state":"FAIL","issues":[{"code":"SIGNAL","text":"信号功能不同，I2C.SCL 与 I2C.SDA","state":"FAIL"}]}},"6":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与地的角色不匹配","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输出的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输入的角色不匹配","state":"FAIL"}]},"5":{"state":"FAIL","issues":[{"code":"SIGNAL","text":"信号功能不同，I2C.SDA 与 I2C.SCL","state":"FAIL"}]},"6":{"state":"PASS","issues":[]}}}},{"id":"missing","title":"线束少一根线","a":{"id":"Host33","title":"主控板 · 3.3 V","ref":"J1","part":"B6B-XH-A(LF)(SN)","source":"Host33.json","digest":"f940092ae433e01122b86dcfbdb92cdfef63f2af6d91eb3bd8db5a4bdc581fa2","contract":"head33","contacts":{"1":{"pin":"1","net":"BUS_3V3","peers":["C1.1","H1.1","R1.1","R2.1"],"rule":{"role":"supply","signal":"VCC","via":["H1.1","R1.1","R2.1"],"drive":[3.1,3.5]}},"2":{"pin":"2","net":"GND","peers":["C1.2","H1.2"],"rule":{"role":"ground","signal":"0V","via":["H1.2"]}},"3":{"pin":"3","net":"HOST_TX","peers":["H1.3"],"rule":{"role":"out","signal":"UART1","via":["H1.3"],"drive":[3.1,3.5]}},"4":{"pin":"4","net":"HOST_RX","peers":["H1.4"],"rule":{"role":"in","signal":"UART1","via":["H1.4"],"accept":[3,3.6]}},"5":{"pin":"5","net":"I2C_SCL","peers":["H1.5","R1.2"],"rule":{"role":"bus","signal":"I2C.SCL","via":["H1.5","R1.2"],"drive":[3.1,3.5],"accept":[3,5.25]}},"6":{"pin":"6","net":"I2C_SDA","peers":["H1.6","R2.2"],"rule":{"role":"bus","signal":"I2C.SDA","via":["H1.6","R2.2"],"drive":[3.1,3.5],"accept":[3,5.25]}}}},"b":{"id":"NodeA","title":"外设板 · Rev A","ref":"J1","part":"B6B-XH-A(LF)(SN)","source":"NodeA.json","digest":"f404e7aeae161601f8c3d5fef7406609450bb684d63158adbf68eee3d6ab6957","contract":"node","contacts":{"1":{"pin":"1","net":"VIN","peers":["C1.1","H1.1"],"rule":{"role":"load","signal":"VCC","via":["H1.1"],"accept":[3,3.6]}},"2":{"pin":"2","net":"DGND","peers":["C1.2","H1.2"],"rule":{"role":"ground","signal":"0V","via":["H1.2"]}},"3":{"pin":"3","net":"UART_RX","peers":["H1.3"],"rule":{"role":"in","signal":"UART1","via":["H1.3"],"accept":[3,3.6]}},"4":{"pin":"4","net":"UART_TX","peers":["H1.4"],"rule":{"role":"out","signal":"UART1","via":["H1.4"],"drive":[3.1,3.5]}},"5":{"pin":"5","net":"CLK","peers":["H1.5"],"rule":{"role":"bus","signal":"I2C.SCL","via":["H1.5"],"accept":[3,3.6]}},"6":{"pin":"6","net":"DATA","peers":["H1.6"],"rule":{"role":"bus","signal":"I2C.SDA","via":["H1.6"],"accept":[3,3.6]}}}},"wires":[{"id":"W01","a":"1","b":"1","locked":false},{"id":"W02","a":"2","b":"2","locked":false},{"id":"W03","a":"3","b":"3","locked":false},{"id":"W04","a":"4","b":"4","locked":false},{"id":"W05","a":"5","b":"5","locked":false}],"cable":"short","baseline":null,"result":{"state":"FAIL","counts":{"PASS":5,"FAIL":0,"REVIEW":0},"lines":[{"id":"W01","a":"1","b":"1","locked":false,"state":"PASS","issues":[]},{"id":"W02","a":"2","b":"2","locked":false,"state":"PASS","issues":[]},{"id":"W03","a":"3","b":"3","locked":false,"state":"PASS","issues":[]},{"id":"W04","a":"4","b":"4","locked":false,"state":"PASS","issues":[]},{"id":"W05","a":"5","b":"5","locked":false,"state":"PASS","issues":[]}],"unwired":[{"code":"MISSING","text":"A 端 J1.6 没有接线","state":"FAIL","side":"a","pin":"6"},{"code":"MISSING","text":"B 端 J1.6 没有接线","state":"FAIL","side":"b","pin":"6"}]},"plan":{"kind":"topology","note":"线束没有一一对应。请先处理漏接、重复占脚或错误针号。"},"fingerprint":"c7fd854dbfc3d14917529650a36465bb9f3016566177aad64610153779ae3102","matrix":{}},{"id":"duplicate","title":"两根线占用同一针","a":{"id":"Host33","title":"主控板 · 3.3 V","ref":"J1","part":"B6B-XH-A(LF)(SN)","source":"Host33.json","digest":"f940092ae433e01122b86dcfbdb92cdfef63f2af6d91eb3bd8db5a4bdc581fa2","contract":"head33","contacts":{"1":{"pin":"1","net":"BUS_3V3","peers":["C1.1","H1.1","R1.1","R2.1"],"rule":{"role":"supply","signal":"VCC","via":["H1.1","R1.1","R2.1"],"drive":[3.1,3.5]}},"2":{"pin":"2","net":"GND","peers":["C1.2","H1.2"],"rule":{"role":"ground","signal":"0V","via":["H1.2"]}},"3":{"pin":"3","net":"HOST_TX","peers":["H1.3"],"rule":{"role":"out","signal":"UART1","via":["H1.3"],"drive":[3.1,3.5]}},"4":{"pin":"4","net":"HOST_RX","peers":["H1.4"],"rule":{"role":"in","signal":"UART1","via":["H1.4"],"accept":[3,3.6]}},"5":{"pin":"5","net":"I2C_SCL","peers":["H1.5","R1.2"],"rule":{"role":"bus","signal":"I2C.SCL","via":["H1.5","R1.2"],"drive":[3.1,3.5],"accept":[3,5.25]}},"6":{"pin":"6","net":"I2C_SDA","peers":["H1.6","R2.2"],"rule":{"role":"bus","signal":"I2C.SDA","via":["H1.6","R2.2"],"drive":[3.1,3.5],"accept":[3,5.25]}}}},"b":{"id":"NodeA","title":"外设板 · Rev A","ref":"J1","part":"B6B-XH-A(LF)(SN)","source":"NodeA.json","digest":"f404e7aeae161601f8c3d5fef7406609450bb684d63158adbf68eee3d6ab6957","contract":"node","contacts":{"1":{"pin":"1","net":"VIN","peers":["C1.1","H1.1"],"rule":{"role":"load","signal":"VCC","via":["H1.1"],"accept":[3,3.6]}},"2":{"pin":"2","net":"DGND","peers":["C1.2","H1.2"],"rule":{"role":"ground","signal":"0V","via":["H1.2"]}},"3":{"pin":"3","net":"UART_RX","peers":["H1.3"],"rule":{"role":"in","signal":"UART1","via":["H1.3"],"accept":[3,3.6]}},"4":{"pin":"4","net":"UART_TX","peers":["H1.4"],"rule":{"role":"out","signal":"UART1","via":["H1.4"],"drive":[3.1,3.5]}},"5":{"pin":"5","net":"CLK","peers":["H1.5"],"rule":{"role":"bus","signal":"I2C.SCL","via":["H1.5"],"accept":[3,3.6]}},"6":{"pin":"6","net":"DATA","peers":["H1.6"],"rule":{"role":"bus","signal":"I2C.SDA","via":["H1.6"],"accept":[3,3.6]}}}},"wires":[{"id":"W01","a":"1","b":"1","locked":false},{"id":"W02","a":"2","b":"2","locked":false},{"id":"W03","a":"3","b":"3","locked":false},{"id":"W04","a":"4","b":"4","locked":false},{"id":"W05","a":"5","b":"5","locked":false},{"id":"W06","a":"6","b":"5","locked":false}],"cable":"double","baseline":null,"result":{"state":"FAIL","counts":{"PASS":4,"FAIL":2,"REVIEW":0},"lines":[{"id":"W01","a":"1","b":"1","locked":false,"state":"PASS","issues":[]},{"id":"W02","a":"2","b":"2","locked":false,"state":"PASS","issues":[]},{"id":"W03","a":"3","b":"3","locked":false,"state":"PASS","issues":[]},{"id":"W04","a":"4","b":"4","locked":false,"state":"PASS","issues":[]},{"id":"W05","a":"5","b":"5","locked":false,"state":"FAIL","issues":[{"code":"OCCUPIED","text":"B 端 J1.5 被 2 根线占用","state":"FAIL"}]},{"id":"W06","a":"6","b":"5","locked":false,"state":"FAIL","issues":[{"code":"OCCUPIED","text":"B 端 J1.5 被 2 根线占用","state":"FAIL"},{"code":"SIGNAL","text":"信号功能不同，I2C.SDA 与 I2C.SCL","state":"FAIL"}]}],"unwired":[{"code":"MISSING","text":"B 端 J1.6 没有接线","state":"FAIL","side":"b","pin":"6"}]},"plan":{"kind":"topology","note":"线束没有一一对应。请先处理漏接、重复占脚或错误针号。"},"fingerprint":"e804443b58c415ddd20b691007a193a286ff1de24d4a46c99f41d232af87cf32","matrix":{}},{"id":"unknown","title":"缺少时钟端声明","a":{"id":"Host33","title":"主控板 · 3.3 V","ref":"J1","part":"B6B-XH-A(LF)(SN)","source":"Host33.json","digest":"f940092ae433e01122b86dcfbdb92cdfef63f2af6d91eb3bd8db5a4bdc581fa2","contract":"head33","contacts":{"1":{"pin":"1","net":"BUS_3V3","peers":["C1.1","H1.1","R1.1","R2.1"],"rule":{"role":"supply","signal":"VCC","via":["H1.1","R1.1","R2.1"],"drive":[3.1,3.5]}},"2":{"pin":"2","net":"GND","peers":["C1.2","H1.2"],"rule":{"role":"ground","signal":"0V","via":["H1.2"]}},"3":{"pin":"3","net":"HOST_TX","peers":["H1.3"],"rule":{"role":"out","signal":"UART1","via":["H1.3"],"drive":[3.1,3.5]}},"4":{"pin":"4","net":"HOST_RX","peers":["H1.4"],"rule":{"role":"in","signal":"UART1","via":["H1.4"],"accept":[3,3.6]}},"5":{"pin":"5","net":"I2C_SCL","peers":["H1.5","R1.2"],"rule":{"role":"bus","signal":"I2C.SCL","via":["H1.5","R1.2"],"drive":[3.1,3.5],"accept":[3,5.25]}},"6":{"pin":"6","net":"I2C_SDA","peers":["H1.6","R2.2"],"rule":{"role":"bus","signal":"I2C.SDA","via":["H1.6","R2.2"],"drive":[3.1,3.5],"accept":[3,5.25]}}}},"b":{"id":"Unknown","title":"外设板 · 信息待补","ref":"J1","part":"B6B-XH-A(LF)(SN)","source":"NodeA.json","digest":"f404e7aeae161601f8c3d5fef7406609450bb684d63158adbf68eee3d6ab6957","contract":"incomplete","contacts":{"1":{"pin":"1","net":"VIN","peers":["C1.1","H1.1"],"rule":{"role":"load","signal":"VCC","via":["H1.1"],"accept":[3,3.6]}},"2":{"pin":"2","net":"DGND","peers":["C1.2","H1.2"],"rule":{"role":"ground","signal":"0V","via":["H1.2"]}},"3":{"pin":"3","net":"UART_RX","peers":["H1.3"],"rule":{"role":"in","signal":"UART1","via":["H1.3"],"accept":[3,3.6]}},"4":{"pin":"4","net":"UART_TX","peers":["H1.4"],"rule":{"role":"out","signal":"UART1","via":["H1.4"],"drive":[3.1,3.5]}},"5":{"pin":"5","net":"CLK","peers":["H1.5"],"rule":{}},"6":{"pin":"6","net":"DATA","peers":["H1.6"],"rule":{"role":"bus","signal":"I2C.SDA","via":["H1.6"],"accept":[3,3.6]}}}},"wires":[{"id":"W01","a":"1","b":"1","locked":false},{"id":"W02","a":"2","b":"2","locked":false},{"id":"W03","a":"3","b":"3","locked":false},{"id":"W04","a":"4","b":"4","locked":false},{"id":"W05","a":"5","b":"5","locked":false},{"id":"W06","a":"6","b":"6","locked":false}],"cable":"direct","baseline":null,"result":{"state":"REVIEW","counts":{"PASS":5,"FAIL":0,"REVIEW":1},"lines":[{"id":"W01","a":"1","b":"1","locked":false,"state":"PASS","issues":[]},{"id":"W02","a":"2","b":"2","locked":false,"state":"PASS","issues":[]},{"id":"W03","a":"3","b":"3","locked":false,"state":"PASS","issues":[]},{"id":"W04","a":"4","b":"4","locked":false,"state":"PASS","issues":[]},{"id":"W05","a":"5","b":"5","locked":false,"state":"REVIEW","issues":[{"code":"NO_RULE","text":"B 端 CLK 尚未声明用途","state":"REVIEW"}]},{"id":"W06","a":"6","b":"6","locked":false,"state":"PASS","issues":[]}],"unwired":[]},"plan":{"kind":"review","note":"现有资料不足以验证完整接法。请逐线复核接口声明和同网关系。"},"fingerprint":"3be883ddda18aaad75d1fedf8f8d894e24f3778828ccc27f258c7e76991a99c4","matrix":{"1":{"1":{"state":"PASS","issues":[]},"2":{"state":"FAIL","issues":[{"code":"POWER_GND","text":"供电回路接到地，请核对两端极性","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"供电与输入的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"供电与输出的角色不匹配","state":"FAIL"}]},"5":{"state":"REVIEW","issues":[{"code":"NO_RULE","text":"B 端 CLK 尚未声明用途","state":"REVIEW"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"供电与双向总线的角色不匹配","state":"FAIL"}]}},"2":{"1":{"state":"FAIL","issues":[{"code":"POWER_GND","text":"供电回路接到地，请核对两端极性","state":"FAIL"}]},"2":{"state":"PASS","issues":[]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"地与输入的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"地与输出的角色不匹配","state":"FAIL"}]},"5":{"state":"REVIEW","issues":[{"code":"NO_RULE","text":"B 端 CLK 尚未声明用途","state":"REVIEW"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"地与双向总线的角色不匹配","state":"FAIL"}]}},"3":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"输出与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"输出与地的角色不匹配","state":"FAIL"}]},"3":{"state":"PASS","issues":[]},"4":{"state":"FAIL","issues":[{"code":"DRIVE_CLASH","text":"两个输出直接相连，存在驱动冲突","state":"FAIL"}]},"5":{"state":"REVIEW","issues":[{"code":"NO_RULE","text":"B 端 CLK 尚未声明用途","state":"REVIEW"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"输出与双向总线的角色不匹配","state":"FAIL"}]}},"4":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"输入与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"输入与地的角色不匹配","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"NO_DRIVER","text":"两端均为输入，缺少驱动源","state":"FAIL"}]},"4":{"state":"PASS","issues":[]},"5":{"state":"REVIEW","issues":[{"code":"NO_RULE","text":"B 端 CLK 尚未声明用途","state":"REVIEW"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"输入与双向总线的角色不匹配","state":"FAIL"}]}},"5":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与地的角色不匹配","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输入的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输出的角色不匹配","state":"FAIL"}]},"5":{"state":"REVIEW","issues":[{"code":"NO_RULE","text":"B 端 CLK 尚未声明用途","state":"REVIEW"}]},"6":{"state":"FAIL","issues":[{"code":"SIGNAL","text":"信号功能不同，I2C.SCL 与 I2C.SDA","state":"FAIL"}]}},"6":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与地的角色不匹配","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输入的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输出的角色不匹配","state":"FAIL"}]},"5":{"state":"REVIEW","issues":[{"code":"NO_RULE","text":"B 端 CLK 尚未声明用途","state":"REVIEW"}]},"6":{"state":"PASS","issues":[]}}}},{"id":"locked","title":"端子锁定后改版","a":{"id":"Host33","title":"主控板 · 3.3 V","ref":"J1","part":"B6B-XH-A(LF)(SN)","source":"Host33.json","digest":"f940092ae433e01122b86dcfbdb92cdfef63f2af6d91eb3bd8db5a4bdc581fa2","contract":"head33","contacts":{"1":{"pin":"1","net":"BUS_3V3","peers":["C1.1","H1.1","R1.1","R2.1"],"rule":{"role":"supply","signal":"VCC","via":["H1.1","R1.1","R2.1"],"drive":[3.1,3.5]}},"2":{"pin":"2","net":"GND","peers":["C1.2","H1.2"],"rule":{"role":"ground","signal":"0V","via":["H1.2"]}},"3":{"pin":"3","net":"HOST_TX","peers":["H1.3"],"rule":{"role":"out","signal":"UART1","via":["H1.3"],"drive":[3.1,3.5]}},"4":{"pin":"4","net":"HOST_RX","peers":["H1.4"],"rule":{"role":"in","signal":"UART1","via":["H1.4"],"accept":[3,3.6]}},"5":{"pin":"5","net":"I2C_SCL","peers":["H1.5","R1.2"],"rule":{"role":"bus","signal":"I2C.SCL","via":["H1.5","R1.2"],"drive":[3.1,3.5],"accept":[3,5.25]}},"6":{"pin":"6","net":"I2C_SDA","peers":["H1.6","R2.2"],"rule":{"role":"bus","signal":"I2C.SDA","via":["H1.6","R2.2"],"drive":[3.1,3.5],"accept":[3,5.25]}}}},"b":{"id":"NodeB","title":"外设板 · Rev B","ref":"J1","part":"B6B-XH-A(LF)(SN)","source":"NodeB.json","digest":"4e20e85398b99b7d4aec83b21452770af0b1a2ecce090fda98b51967d6b1010a","contract":"node","contacts":{"1":{"pin":"1","net":"VIN","peers":["C1.1","H1.1"],"rule":{"role":"load","signal":"VCC","via":["H1.1"],"accept":[3,3.6]}},"2":{"pin":"2","net":"DGND","peers":["C1.2","H1.2"],"rule":{"role":"ground","signal":"0V","via":["H1.2"]}},"3":{"pin":"3","net":"UART_TX","peers":["H1.4"],"rule":{"role":"out","signal":"UART1","via":["H1.4"],"drive":[3.1,3.5]}},"4":{"pin":"4","net":"UART_RX","peers":["H1.3"],"rule":{"role":"in","signal":"UART1","via":["H1.3"],"accept":[3,3.6]}},"5":{"pin":"5","net":"CLK","peers":["H1.5"],"rule":{"role":"bus","signal":"I2C.SCL","via":["H1.5"],"accept":[3,3.6]}},"6":{"pin":"6","net":"DATA","peers":["H1.6"],"rule":{"role":"bus","signal":"I2C.SDA","via":["H1.6"],"accept":[3,3.6]}}}},"wires":[{"id":"W01","a":"1","b":"1","locked":false},{"id":"W02","a":"2","b":"2","locked":false},{"id":"W03","a":"3","b":"3","locked":true},{"id":"W04","a":"4","b":"4","locked":false},{"id":"W05","a":"5","b":"5","locked":false},{"id":"W06","a":"6","b":"6","locked":false}],"cable":"fixed","baseline":"straight","result":{"state":"FAIL","counts":{"PASS":4,"FAIL":2,"REVIEW":0},"lines":[{"id":"W01","a":"1","b":"1","locked":false,"state":"PASS","issues":[]},{"id":"W02","a":"2","b":"2","locked":false,"state":"PASS","issues":[]},{"id":"W03","a":"3","b":"3","locked":true,"state":"FAIL","issues":[{"code":"DRIVE_CLASH","text":"两个输出直接相连，存在驱动冲突","state":"FAIL"}]},{"id":"W04","a":"4","b":"4","locked":false,"state":"FAIL","issues":[{"code":"NO_DRIVER","text":"两端均为输入，缺少驱动源","state":"FAIL"}]},{"id":"W05","a":"5","b":"5","locked":false,"state":"PASS","issues":[]},{"id":"W06","a":"6","b":"6","locked":false,"state":"PASS","issues":[]}],"unwired":[]},"plan":{"kind":"impossible","note":"W03 锁定在 B.3，该连接有冲突。移动其他端子不能消除这处冲突。","wire_ids":["W03"],"eligible_pins":[]},"delta":{"id":"straight","title":"原版直通","state":"PASS","sources":{"a":{"ref":"J1","source":"Host33.json","digest":"f940092ae433e01122b86dcfbdb92cdfef63f2af6d91eb3bd8db5a4bdc581fa2","title":"主控板 · 3.3 V"},"b":{"ref":"J1","source":"NodeA.json","digest":"f404e7aeae161601f8c3d5fef7406609450bb684d63158adbf68eee3d6ab6957","title":"外设板 · Rev A"}},"pins":[{"side":"b","pin":"3","reason":"endpoints","old":{"pin":"3","net":"UART_RX","peers":["H1.3"],"rule":{"role":"in","signal":"UART1","via":["H1.3"],"accept":[3,3.6]}},"new":{"pin":"3","net":"UART_TX","peers":["H1.4"],"rule":{"role":"out","signal":"UART1","via":["H1.4"],"drive":[3.1,3.5]}}},{"side":"b","pin":"4","reason":"endpoints","old":{"pin":"4","net":"UART_TX","peers":["H1.4"],"rule":{"role":"out","signal":"UART1","via":["H1.4"],"drive":[3.1,3.5]}},"new":{"pin":"4","net":"UART_RX","peers":["H1.3"],"rule":{"role":"in","signal":"UART1","via":["H1.3"],"accept":[3,3.6]}}}],"wires":[{"id":"W03","was":{"id":"W03","a":"3","b":"3","locked":false,"state":"PASS","issues":[]},"now":{"id":"W03","a":"3","b":"3","locked":true,"state":"FAIL","issues":[{"code":"DRIVE_CLASH","text":"两个输出直接相连，存在驱动冲突","state":"FAIL"}]}},{"id":"W04","was":{"id":"W04","a":"4","b":"4","locked":false,"state":"PASS","issues":[]},"now":{"id":"W04","a":"4","b":"4","locked":false,"state":"FAIL","issues":[{"code":"NO_DRIVER","text":"两端均为输入，缺少驱动源","state":"FAIL"}]}}]},"fingerprint":"dc5ab88b5c4d76d7cc99a76f16e3d7ddd6996ab8da5e930159b008186b7ce767","matrix":{"1":{"1":{"state":"PASS","issues":[]},"2":{"state":"FAIL","issues":[{"code":"POWER_GND","text":"供电回路接到地，请核对两端极性","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"供电与输出的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"供电与输入的角色不匹配","state":"FAIL"}]},"5":{"state":"FAIL","issues":[{"code":"ROLE","text":"供电与双向总线的角色不匹配","state":"FAIL"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"供电与双向总线的角色不匹配","state":"FAIL"}]}},"2":{"1":{"state":"FAIL","issues":[{"code":"POWER_GND","text":"供电回路接到地，请核对两端极性","state":"FAIL"}]},"2":{"state":"PASS","issues":[]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"地与输出的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"地与输入的角色不匹配","state":"FAIL"}]},"5":{"state":"FAIL","issues":[{"code":"ROLE","text":"地与双向总线的角色不匹配","state":"FAIL"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"地与双向总线的角色不匹配","state":"FAIL"}]}},"3":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"输出与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"输出与地的角色不匹配","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"DRIVE_CLASH","text":"两个输出直接相连，存在驱动冲突","state":"FAIL"}]},"4":{"state":"PASS","issues":[]},"5":{"state":"FAIL","issues":[{"code":"ROLE","text":"输出与双向总线的角色不匹配","state":"FAIL"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"输出与双向总线的角色不匹配","state":"FAIL"}]}},"4":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"输入与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"输入与地的角色不匹配","state":"FAIL"}]},"3":{"state":"PASS","issues":[]},"4":{"state":"FAIL","issues":[{"code":"NO_DRIVER","text":"两端均为输入，缺少驱动源","state":"FAIL"}]},"5":{"state":"FAIL","issues":[{"code":"ROLE","text":"输入与双向总线的角色不匹配","state":"FAIL"}]},"6":{"state":"FAIL","issues":[{"code":"ROLE","text":"输入与双向总线的角色不匹配","state":"FAIL"}]}},"5":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与地的角色不匹配","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输出的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输入的角色不匹配","state":"FAIL"}]},"5":{"state":"PASS","issues":[]},"6":{"state":"FAIL","issues":[{"code":"SIGNAL","text":"信号功能不同，I2C.SCL 与 I2C.SDA","state":"FAIL"}]}},"6":{"1":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与受电的角色不匹配","state":"FAIL"}]},"2":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与地的角色不匹配","state":"FAIL"}]},"3":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输出的角色不匹配","state":"FAIL"}]},"4":{"state":"FAIL","issues":[{"code":"ROLE","text":"双向总线与输入的角色不匹配","state":"FAIL"}]},"5":{"state":"FAIL","issues":[{"code":"SIGNAL","text":"信号功能不同，I2C.SDA 与 I2C.SCL","state":"FAIL"}]},"6":{"state":"PASS","issues":[]}}}}],"state":"FAIL"}</script>
+<script>"use strict";
+(() => {
+  const $ = id => document.getElementById(id);
+  const data = JSON.parse($("payload").textContent);
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = String(text);
+    return n;
+  };
+  const svg = (tag, attrs, text) => {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, String(v)));
+    if (text != null) node.textContent = text;
+    return node;
+  };
+  const button = (text, fn, cls) => {
+    const n = el("button", cls, text);
+    n.type = "button";
+    n.addEventListener("click", fn);
+    return n;
+  };
+  const get = (dict, key) => Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : null;
+  const stateText = {PASS:"通过", FAIL:"冲突", REVIEW:"待核"};
+  const roleText = {supply:"供电",load:"受电",ground:"地",out:"输出",in:"输入",bus:"双向总线"};
+  const issueText = {
+    POWER_GND:"电源与地错接", DRIVE_CLASH:"输出冲突", NO_DRIVER:"缺少驱动",
+    ROLE:"角色不符", SIGNAL:"信号不符", VOLTAGE:"电压越界", NO_RULE:"缺少声明",
+    ANCHOR:"端点变化", NO_SIGNAL:"缺少通道", MISSING:"漏接", OPEN_PIN:"引脚开路",
+    NO_PIN:"针号不存在", OCCUPIED:"重复占脚", NO_RANGE:"缺少电压范围",
+    NO_PULLUP:"上拉待核", MULTI_PULLUP:"多重上拉", ISOLATED:"孤立端点", SHARED_NET:"多针同网"
+  };
+  const iconPath = {
+    PASS:"M5.5 10.1 8.4 13 14.5 6.8",FAIL:"M7 7l6 6m0-6-6 6",REVIEW:"M10 5.5V11m0 3v.5"
+  };
+  function badge(state, text = stateText[state]) {
+    const b = el("span", "state " + state);
+    const icon = svg("svg",{viewBox:"0 0 20 20","aria-hidden":true});
+    icon.append(svg("circle",{cx:10,cy:10,r:8.3}),svg("path",{d:iconPath[state]}));
+    b.append(icon, text);
+    return b;
+  }
+  function compact(s, limit=15) {
+    let result = "", used = 0;
+    for (const character of s) {
+      const cells = character.codePointAt(0) > 255 ? 2 : 1;
+      if (used + cells > limit) return Array.from(result).slice(0,-1).join("") + "…";
+      used += cells;
+      result += character;
+    }
+    return result;
+  }
+  const volts = r => r ? (r[0] === r[1] ? r[0] : r.join("–")) + " V" : "";
+  const place = (port, pin) => port.ref + "." + pin;
+  const contact = (port, n) => get(port.contacts, n);
+  const net = (port, n) => contact(port,n)?.net || "—";
+  const role = p => roleText[p?.rule?.role] || "未声明";
+  const describe = (port,p) => place(port,p) + "  " + net(port,p);
+  const count = data.cases.length;
+  let index = 0, c, mode, result, selected, trialPins;
+  const mobile = matchMedia("(max-width:620px)");
+
+  function loadCase(i) {
+    index = i;
+    c = data.cases[index];
+    mode = "original";
+    result = c.result;
+    selected = result.lines.findIndex(l => l.state !== "PASS");
+    if (selected < 0) selected = result.lines.length ? 0 : -1;
+    trialPins = c.wires.map(w => w.b);
+    $("search").value = "";
+    $("filter").checked = false;
+    $("selector").value = String(index);
+    Array.from($("cases").children).forEach((b,j) => b.setAttribute("aria-current",String(index === j)));
+    $("title").textContent = c.title;
+    $("digest").textContent = "ID " + c.fingerprint.slice(0, 12);
+    $("sources").open = false;
+    $("sourceText").replaceChildren();
+    for (const side of ["a", "b"]) {
+      const p = c[side];
+      $("sourceText").append(el("p","",side.toUpperCase() + " 端  ·  " + p.title + "  /  "
+        + p.source + "  /  " + p.ref + "  /  " + (p.part || "型号未记录") + "  /  接口约定 " + p.contract),
+        el("code","",p.digest));
+    }
+    $("sourceText").append(el("p","","上方摘要取自全部元件的位号、针号及网络。电压范围和信号角色来自接口约定。未检查走线、连接器机械兼容性、逻辑门限、电流和信号完整性。"));
+    if(c.delta) for (const side of ["a","b"]) {
+      const p=c.delta.sources[side];
+      $("sourceText").append(el("p","","对照版 "+side.toUpperCase()+" 端 · "+p.source+" / "+p.ref),
+        el("code","",p.digest));
+    }
+    $("graphic").scrollTop = 0;
+    drawChanges();
+    render();
+  }
+
+  function drawChanges() {
+    const delta=c.delta, body=$("changeBody");
+    $("changes").hidden=!delta;
+    body.replaceChildren();
+    if(!delta) return;
+    $("changes").open=delta.pins.length<=6;
+    $("changeTitle").textContent="原始接线与「"+delta.title+"」对照 · "+delta.pins.length+
+      " 个针位变化 · "+delta.wires.length+" 根线有变化";
+    const reasons={endpoints:"同网端点变化",contract:"接口约定变化",rename:"网络改名",
+      added:"新增针位",removed:"移除针位"};
+    for(const p of delta.pins) {
+      const row=el("div","change");
+      row.append(el("code","",p.side.toUpperCase()+"."+p.pin),
+        el("code","",(p.old?.net || "—")+" → "+(p.new?.net || "—")),
+        el("span","",reasons[p.reason]));
+      if(p.reason==="endpoints") row.append(el("span","",
+        (p.old.peers.join(" · ")||"无")+" → "+(p.new.peers.join(" · ")||"无")));
+      body.append(row);
+    }
+    if(delta.wires.length) {
+      const links=el("div","change");
+      links.append(el("span","","变化线路"));
+      for(const w of delta.wires) {
+        const text=w.id+"  "+(stateText[w.was.state]||"无")+" → "+(stateText[w.now.state]||"无");
+        const i=c.wires.findIndex(line=>line.id===w.id);
+        if(i<0) links.append(el("code","",text));
+        else links.append(button(text,()=>{
+          if(mode!=="original") setMode("original");
+          selectLine(i,true);
+        }));
+      }
+      body.append(links);
+    }
+  }
+
+  function trialResult() {
+    const lines = c.wires.map((w,i) => ({...w,b:trialPins[i],...c.matrix[w.a][trialPins[i]]}));
+    const counts = {PASS:0,FAIL:0,REVIEW:0};
+    lines.forEach(l => counts[l.state]++);
+    return {lines, counts, unwired:[], state:counts.FAIL ? "FAIL" : counts.REVIEW ? "REVIEW" : "PASS"};
+  }
+  const views = {original:"原始接线",candidate:"换线复验",alternative:"备选复验",trial:"手动试接"};
+  function setMode(next) {
+    mode = next;
+    if (mode === "original") result = c.result;
+    else if (mode === "trial") result = trialResult();
+    else result = c.plan[mode].recheck;
+    $("filter").checked = false;
+    $("search").value = "";
+    render();
+    $("viewSwitcher").querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+  }
+  function drawSwitch() {
+    const list = ["original"];
+    if (c.plan.candidate) list.push("candidate");
+    if (c.plan.alternative) list.push("alternative");
+    if (Object.keys(c.matrix).length && c.wires.filter(w=>!w.locked).length >= 2) list.push("trial");
+    $("viewSwitcher").hidden = list.length === 1;
+    $("viewSwitcher").replaceChildren(...list.map(key => {
+      const b = button(views[key], () => setMode(key));
+      b.setAttribute("aria-pressed",String(mode === key));
+      return b;
+    }));
+    const container = $("trial");
+    container.hidden = mode !== "trial";
+    if (container.hidden) return;
+    const options = c.wires.map((w,i)=>({w,i})).filter(e=>!e.w.locked);
+    const select = (title, initial) => {
+      const s = el("select");
+      s.setAttribute("aria-label",title);
+      for (const {w,i} of options) s.add(new Option(w.id + " · B." + trialPins[i],String(i)));
+      s.selectedIndex = initial;
+      return s;
+    };
+    let first = options.findIndex(p=>p.i === selected);
+    if (first < 0) first = 0;
+    const left = select("第一根试接线", first);
+    const right = select("第二根试接线", (first+1)%options.length);
+    const swap = button("互换 B 端",()=>{
+      const i = Number(left.value), j = Number(right.value);
+      [trialPins[i],trialPins[j]] = [trialPins[j],trialPins[i]];
+      selected = i;
+      setMode("trial");
+    },"primary");
+    const update = () => { swap.disabled = left.value === right.value; };
+    left.addEventListener("change",update);
+    right.addEventListener("change",update);
+    const reset = button("复原",()=>{ trialPins=c.wires.map(w=>w.b);setMode("trial"); },"secondary");
+    container.replaceChildren(left, right, swap, reset);
+  }
+  function summary() {
+    $("summary").replaceChildren();
+    const x = result.counts;
+    const status = result.state === "PASS" ? "全部通过" : result.state === "REVIEW" ? "待核实" :
+      result.unwired.length ? "接线异常" : "存在冲突";
+    const parts = [x.PASS+" 根通过",x.FAIL+" 根冲突",x.REVIEW+" 根待核"];
+    if (result.unwired.length) parts.push(result.unwired.length+" 个针位未接");
+    $("summary").append(badge(result.state,status),el("span","details",parts.join("  ·  ")));
+    $("filterWrap").hidden = result.state === "PASS" || x.PASS === 0;
+    $("wiringLabel").textContent = views[mode] + "  /  " + result.lines.length + " 根线";
+    $("caption").textContent = views[mode];
+  }
+  function selectLine(i, scroll=false, keyboard=false) {
+    selected = i;
+    drawGraphic();
+    drawEvidence();
+    drawTable();
+    const chosen = $("graphic").querySelector(".active[data-index]");
+    if(scroll) (chosen || $("diagramTitle")).scrollIntoView({block:"center"});
+    if(keyboard) chosen?.focus({preventScroll:true});
+  }
+
+  function drawGraphic() {
+    const area = $("graphic");
+    const boards = el("div","boards");
+    for (const key of ["a","b"]) {
+      const p = c[key];
+      const title = el("div","board");
+      title.append(el("code","",key.toUpperCase()+"  "),p.title,
+        el("small","",p.ref+"  ·  "+(p.part || p.id)));
+      boards.append(title);
+    }
+    const scrollTop = area.scrollTop, scrollLeft = area.scrollLeft;
+    const width = Math.max(mobile.matches ? 306 : 440, area.clientWidth - (mobile.matches?22:42));
+    const narrow = width < 495;
+    const row = narrow?54:51, pad = 9;
+    const left = Object.keys(c.a.contacts), right = Object.keys(c.b.contacts);
+    for (const wire of result.lines) {
+      if (!left.includes(wire.a)) left.push(wire.a);
+      if (!right.includes(wire.b)) right.push(wire.b);
+    }
+    const height = Math.max(left.length,right.length) * row + 2*pad;
+    const edge = narrow ? 6:14;
+    const box = Math.min(230,Math.round(width * (narrow ? 0.321 : 0.295)));
+    const start = edge + box, finish = width-start;
+    const gap = finish-start;
+    const sy = (which, num) => pad + (which.indexOf(num)+.5)*row;
+    const chart = svg("svg",{viewBox:[0,0,width,height].join(" "),class:"wiring",
+      role:"group","aria-label":"连接器 A 与 B 的实际针号和线序"});
+    const yA = p=>sy(left,p), yB=p=>sy(right,p);
+    const emphasized = $("filter").checked;
+    function term(parent, side, pin, y) {
+      const isA = side==="a", x = isA?edge:finish, p = contact(c[side],pin);
+      const numSize = narrow?24:33;
+      const boxStart = isA ? x+box-numSize-4 : x+4;
+      const top = y - (row-6)/2;
+      const textX = isA ? x+(narrow?5:10) : x+box-(narrow?5:10);
+      const align = isA?"start":"end";
+      const limit = Math.max(5,Math.floor((box-numSize-16)/(narrow?6.8:8)));
+      const netName = p ? (p.net || "未连网") : "无此针";
+      const g=svg("g",{});
+      g.append(svg("title",{},describe(c[side],pin)+" · "+role(p)));
+      g.append(svg("rect",{x,y:top,width:box,height:row-6,rx:6,class:"terminal"}));
+      g.append(svg("rect",{x:boxStart,y:y-15,width:numSize,height:30,rx:4,class:"pin"}));
+      g.append(svg("text",{x:boxStart+numSize/2,y:y+4.5,class:"pinlabel","text-anchor":"middle",
+        style:"font-size:"+(pin.length>3?10:13)+"px"},compact(pin,narrow?3:4)));
+      g.append(svg("text",{x:textX,y:y-3,"text-anchor":align,style:"font-size:"+(narrow?11.5:13)+"px"},
+        compact(netName,limit)));
+      const lab = p?.rule?.drive || p?.rule?.accept;
+      const sub = role(p) + (!narrow && box>164 && lab ? "  "+volts(lab) : "");
+      g.append(svg("text",{x:textX,y:y+13,"text-anchor":align,class:"role"},
+        compact(sub,Math.floor((box-numSize-14)/6.4))));
+      parent.append(g);
+    }
+    const indexes = result.lines.map((_,i)=>i);
+    for (const i of indexes) {
+      const line = result.lines[i], active=i===selected;
+      const y=yA(line.a), z=yB(line.b);
+      const text = line.id+"  "+describe(c.a,line.a)+" 到 "+describe(c.b,line.b)+"，"+stateText[line.state];
+      const group = svg("g",{
+        class:[line.state, active?"active":"", line.state!=="PASS"?"bad":"",
+          emphasized && line.state==="PASS" && !active ? "dim":""].join(" "),
+        "data-index":i,role:"button",tabindex:0,"aria-label":text,"aria-pressed":String(active)
+      });
+      group.append(svg("title",{},text));
+      group.addEventListener("click",()=>selectLine(i));
+      group.addEventListener("keydown",e=>{
+        if (["Enter"," "].includes(e.key)) {e.preventDefault();selectLine(i,false,true);}
+        if (["ArrowUp","ArrowDown"].includes(e.key)) {
+          e.preventDefault();
+          const offset = e.key === "ArrowUp" ? -1 : 1;
+          selectLine((i + offset + indexes.length) % indexes.length,true,true);
+        }
+      });
+      const a = start+gap*.34, b = finish-gap*.34;
+      const path = "M"+start+" "+y+"H"+a+" C"+(a+gap*.16)+" "+y+" "+(b-gap*.16)+" "+z+" "+b+" "+z+"H"+finish;
+      group.append(svg("path",{d:path,stroke:"#fbfdfd","stroke-width":7,fill:"none"}));
+      group.append(svg("path",{d:path,class:"link"}),svg("path",{d:path,class:"hit"}));
+      term(group,"a",line.a,y);
+      term(group,"b",line.b,z);
+      for (const [cx,cy] of [[start,y],[finish,z]]) {
+        group.append(svg("circle",{cx,cy,r:active?4:3,fill:"currentColor"}));
+      }
+      const tx = y===z ? width/2:start+gap*.205;
+      const tagWidth = Math.min(gap * (y===z ? 0.85 : 0.38),narrow?48:78,
+        (narrow?7:7.8)*line.id.length+(narrow?14:33));
+      const top = y-11.5;
+      group.append(svg("rect",{x:tx-tagWidth/2,y:top,width:tagWidth,height:23,rx:5,class:"tagbox"}));
+      const showIcon = tagWidth>=53;
+      if(showIcon) {
+        const d = line.state==="PASS" ? "M-4 0 -1 3 4-3" :
+          line.state==="REVIEW" ? "M0-4V0M0 3v1":"M-3-3 3 3M-3 3 3-3";
+        group.append(svg("path",{d,transform:"translate("+(tx-tagWidth/2+12)+" "+y+")",
+          "stroke-width":1.8,stroke:active?"#fff":"currentColor",fill:"none","stroke-linecap":"round"}));
+      }
+      group.append(svg("text",{x:tx+(showIcon?7:0),y:y+4,"text-anchor":"middle",class:"wireid",
+        style:"font-size:"+(tagWidth<40?10.5:12)+"px"},
+        compact(line.id,Math.max(2,Math.floor((tagWidth-(showIcon?22:6))/7)))));
+      chart.append(group);
+    }
+    for (const issue of result.unwired) {
+      const g=svg("g",{class:"FAIL active"});
+      term(g,issue.side,issue.pin,issue.side==="a"?yA(issue.pin):yB(issue.pin));
+      const isA=issue.side==="a";
+      g.append(svg("text",{x:(isA?start+7:finish-7),y:(isA?yA(issue.pin):yB(issue.pin))+4,
+        "text-anchor":isA?"start":"end",style:"font-size:11px;fill:currentColor"},"未接"));
+      chart.append(g);
+    }
+    area.replaceChildren(boards,chart);
+    area.scrollTop=scrollTop;area.scrollLeft=scrollLeft;
+    $("hint").textContent = mode==="trial" ? "试接按原始资料即时复核，不改写文件。锁定线不可互换。" :
+      result.unwired.length ? result.unwired.map(p=>p.text).join("。") :
+      "选择线路查看依据，可用上下键切换。数字为实际针号，虚线表示冲突或待核。";
+  }
+
+  function drawEvidence() {
+    const aside=$("evidence"), w=result.lines[selected];
+    aside.replaceChildren();
+    if(!w) {
+      aside.append(el("h2","","没有接线记录"),el("p","issuecopy","请在配置文件中补充线号及两端实际针号。"));
+      return;
+    }
+    const head=el("div","ev-name"), major=w.issues.find(i=>i.state===w.state);
+    head.append(el("code","",w.id+(w.locked?" · 已锁定":"")),
+      badge(w.state,major ? issueText[major.code] || stateText[w.state] : "连接相容"));
+    aside.append(head);
+    if(!w.issues.length) aside.append(el("p","issuecopy","两端网络与声明的接口约束相符。"));
+    for(const issue of w.issues) aside.append(el("p","issuecopy "+issue.state,issue.text+"。"));
+    function kv(parent,name,value) {
+      const p=el("p");
+      p.append(el("span","",name),value);
+      parent.append(p);
+    }
+    for (const side of ["a","b"]) {
+      const port=c[side], pin=w[side], p=contact(port,pin), r=p?.rule || {};
+      const end=el("div","endpoint");
+      const title=el("h3");
+      title.append(el("span","",side.toUpperCase()+" 端 · "+place(port,pin)),
+        el("code","",p?.net || "未连接"));
+      end.append(title);
+      kv(end,"用途",role(p)+(r.signal?"  /  "+r.signal:""));
+      if(r.drive) kv(end,r.role==="bus"?"上拉":"提供",volts(r.drive));
+      if(r.accept) kv(end,"允许",volts(r.accept));
+      kv(end,"同网",p?.peers.join("  ·  ") || "无同网端点");
+      aside.append(end);
+    }
+    if(c.delta) {
+      const old=el("div","old");
+      old.append(el("strong","","对照 · "+c.delta.title));
+      const changes=c.delta.pins.filter(d=>d.pin===w[d.side]);
+      for(const d of changes) {
+        kv(old,d.side.toUpperCase()+"."+d.pin,(d.old?.net||"—")+" → "+(d.new?.net||"—"));
+        if(d.old?.net===d.new?.net) old.append(el("p","",d.reason==="contract"?"接口声明有变":"同网端点有变"));
+      }
+      const transition=c.delta.wires.find(item=>item.id===w.id);
+      if(transition?.was?.b && transition.was.b!==w.b) kv(old,"线束 B 端",transition.was.b+" → "+w.b);
+      if(!changes.length && old.children.length===1) old.append(el("p","","该针位的网表及约定未变。"));
+      aside.append(old);
+    }
+  }
+
+  function drawPlan() {
+    const target=$("solution"), plan=c.plan;
+    const isOrig=mode==="original";
+    const title={topology:"先核对线束",unchanged:"无需换位",impossible:"仅换线无法解决",
+      review:"需人工核实",unique:"建议换位",ambiguous:"存在同优接法"};
+    const text=el("div"), head=el("div","planhead");
+    const h=isOrig?title[plan.kind]:mode==="trial"?"试接结果":"候选复验";
+    head.append(el("h2","",h));
+    let detail=plan.note;
+    if(mode==="trial") {
+      const count=c.wires.filter((w,i)=>w.b!==trialPins[i]).length;
+      detail="与原始接线相比，B 端有 "+count+" 根线改动。"+(result.state==="PASS"?"当前接法满足声明约束。":"请根据图中提示复核。");
+    } else if(plan.candidate) {
+      const choice=mode==="alternative"?plan.alternative:plan.candidate;
+      const moves=el("div","moves");
+      for (const m of choice.moves) moves.append(el("code","",m.id+"  B."+m.from+" → B."+m.to));
+      head.append(moves);
+      if(!isOrig) detail="候选的 "+result.lines.length+" 根线已全部通过。原始接线记录保持不变。";
+    }
+    text.append(head,el("p","",detail));
+    target.className="solution"+(isOrig && ["impossible","topology"].includes(plan.kind)?" risk":
+        (result.state==="REVIEW"?" review":""));
+    target.replaceChildren(text);
+    if(isOrig && plan.candidate) target.append(button("查看换线复验",()=>setMode("candidate"),"primary"));
+    else if(!isOrig) target.append(button("返回原始接线",()=>setMode("original"),"secondary"));
+  }
+
+  function drawTable() {
+    const query=$("search").value.trim().toLowerCase();
+    const table=$("table");
+    table.replaceChildren();
+    result.lines.forEach((w,i)=>{
+      const terms=[w.id,w.state,stateText[w.state],...w.issues.map(x=>x.text+" "+x.code)];
+      for(const s of ["a","b"]) terms.push(describe(c[s],w[s]),...(contact(c[s],w[s])?.peers || []));
+      if(query && !terms.join(" ").toLowerCase().includes(query)) return;
+      const row=el("tr",i===selected?"selected":"");
+      const id=el("td");
+      const choose=button(w.id,()=>selectLine(i,true));
+      choose.setAttribute("aria-label","定位 "+w.id);
+      id.append(choose);
+      row.append(id);
+      for(const s of ["a","b"]) row.append(el("td","num",place(c[s],w[s])),el("td","num",net(c[s],w[s])));
+      const verdict=el("td");
+      verdict.append(badge(w.state));
+      const explanation=w.issues.length ? w.issues.map(v=>v.text).join(" / ") : "接口约束相符";
+      row.append(verdict,el("td","",explanation+(w.locked?" · 已锁定":"")));
+      table.append(row);
+    });
+    for(const error of result.unwired) {
+      const side=error.side;
+      if(query && !(error.text+" "+net(c[side],error.pin)).toLowerCase().includes(query))continue;
+      const row=el("tr");
+      row.append(el("td","","未接"));
+      for(const s of ["a","b"]) row.append(el("td","num",s===side?place(c[s],error.pin):"—"),
+        el("td","num",s===side?net(c[s],error.pin):"—"));
+      const mark=el("td");mark.append(badge("FAIL"));
+      row.append(mark,el("td","",error.text));table.append(row);
+    }
+    $("empty").hidden = table.children.length > 0;
+    $("empty").textContent="没有匹配的线号、网络或端点，请更换关键词。";
+  }
+
+  function exportCSV() {
+    const rows=[["案例","接线版本","案例结论","线号","A 端","A 网络","B 端","B 网络","锁定","单线结论","依据"]];
+    const start=[c.id,views[mode],result.state];
+    for(const l of result.lines) rows.push([...start,l.id,place(c.a,l.a),net(c.a,l.a),place(c.b,l.b),
+      net(c.b,l.b),l.locked?"是":"否",l.state,l.issues.map(i=>i.text).join(" / ")]);
+    for(const e of result.unwired) {
+      const row=[...start,"","","","","","","FAIL",e.text];
+      const pos=e.side==="a"?4:6;
+      row[pos]=place(c[e.side],e.pin);row[pos+1]=net(c[e.side],e.pin);rows.push(row);
+    }
+    const quote=x=>{
+      let s=String(x);
+      if(/^\s*[=+@＝＋＠－-]/.test(s)) s="'"+s;
+      return '"'+s.replaceAll('"','""')+'"';
+    };
+    const csv="\ufeff"+rows.map(r=>r.map(quote).join(",")).join("\r\n");
+    const link=el("a");
+    link.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+    link.download="PinWeave-"+(index+1)+"-"+mode+".csv";
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  }
+  function render() {
+    summary();drawSwitch();drawEvidence();drawGraphic();drawPlan();drawTable();
+  }
+  $("caseCount").textContent=String(count).padStart(2,"0");
+  $("project").textContent=data.title;
+  document.title=data.title+" · 线序镜";
+  data.cases.forEach((item,i)=>{
+    const btn=button("",()=>loadCase(i));
+    const icon=badge(item.result.state,"");
+    btn.setAttribute("aria-label",item.title+"，"+stateText[item.result.state]);
+    btn.append(icon,el("span","",item.title));
+    $("cases").append(btn);
+    $("selector").add(new Option(item.title+" · "+stateText[item.result.state],String(i)));
+  });
+  $("selector").addEventListener("change",e=>loadCase(Number(e.target.value)));
+  $("filter").addEventListener("change",drawGraphic);
+  $("export").addEventListener("click",exportCSV);
+  $("print").addEventListener("click",()=>window.print());
+  $("search").addEventListener("input",drawTable);
+  loadCase(0);
+  let width=$("graphic").clientWidth;
+  new ResizeObserver(()=>{
+    const now=$("graphic").clientWidth;
+    if(width!==now) {width=now;drawGraphic();}
+  }).observe($("graphic"));
+})();
+</script>
+</body>
+</html>
