@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from pinweave.bridge import capture, _check_export
+from pinweave.bridge import _check_export, capture
 from pinweave.netlist import InputError
 
 EX = Path(__file__).resolve().parents[1] / "examples"
@@ -43,9 +43,9 @@ class TestBridge(unittest.TestCase):
                 raise InputError("读取失败")
             return {"status": "closed"}
 
-        with patch("pinweave.bridge._run", side_effect=cli):
-            with self.assertRaisesRegex(InputError, "读取失败"):
-                capture(INDEX, ["A"], "fake")
+        with (patch("pinweave.bridge._run", side_effect=cli),
+              self.assertRaisesRegex(InputError, "读取失败")):
+            capture(INDEX, ["A"], "fake")
         self.assertEqual(seen[-1], ("session", "close", "--session", "77", "--destroy", "true"))
         self.assertFalse(Path(seen[2][2]).exists())
 

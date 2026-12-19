@@ -5,7 +5,6 @@ from pinweave.engine import analyze, report
 from pinweave.netlist import InputError, load
 from pinweave.project import Project
 
-
 FILE = Path(__file__).resolve().parents[1] / "examples/harness.json"
 
 

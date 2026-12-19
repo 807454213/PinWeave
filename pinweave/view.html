@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-{{DIGEST}}'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>线序镜 · 跨板线束核对</title>
+<style>{{CSS}}</style>
+</head>
+<body>
+<header class="mast">
+  <div class="name">
+    <svg width="34" height="30" viewBox="0 0 34 30" fill="none" aria-hidden="true">
+      <g stroke="currentColor" stroke-width="3.1" stroke-linecap="round"><path d="M4 5h4c9 0 9 20 18 20h4M4 25h4c9 0 9-20 18-20h4"/><path d="M4 15h6m14 0h6" stroke="#ffbf75"/></g>
+    </svg>
+    <strong>线序镜</strong><b>PinWeave</b>
+  </div>
+  <div id="project"></div>
+  <div class="tools">
+    <button id="export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>导出当前接线</button>
+    <button id="print" aria-label="打印当前报告" title="打印当前报告"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg></button>
+  </div>
+</header>
+<div class="workspace">
+  <nav aria-label="选择核对案例">
+    <h2>核对案例 <span id="caseCount"></span></h2>
+    <div id="cases"></div>
+    <div class="navnote">
+      <strong>离线报告 · v{{VERSION}}</strong>
+      结果来自本地网表和接口约定。试接只改变当前视图。
+    </div>
+  </nav>
+  <main>
+    <label class="compact-switch">核对案例 <select id="selector" aria-label="核对案例"></select></label>
+    <div class="heading">
+      <div><h1 id="title"></h1><div id="summary" aria-live="polite"></div></div>
+      <div id="viewSwitcher" role="group" aria-label="接线版本"></div>
+    </div>
+    <div class="inspect">
+      <section class="diagram" aria-labelledby="diagramTitle">
+        <div class="diagramtop">
+          <h2 id="diagramTitle">线序图</h2>
+          <span id="wiringLabel"></span>
+          <label id="filterWrap"><input type="checkbox" id="filter">突出异常</label>
+        </div>
+        <div id="trial" hidden></div>
+        <div id="graphic"></div>
+        <div id="hint"></div>
+      </section>
+      <aside id="evidence" aria-label="选中线路的核对依据"></aside>
+    </div>
+    <section class="solution" id="solution"></section>
+    <section class="tablebox">
+      <div class="tabletop">
+        <h2>接线明细</h2><span id="caption"></span>
+        <label class="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input type="search" id="search" placeholder="搜索线号、网络或端点" aria-label="搜索线号、网络或端点"></label>
+      </div>
+      <div class="scroll"><table><thead><tr><th>线号</th><th>A 端</th><th>A 网络</th><th>B 端</th><th>B 网络</th><th>检查结果</th><th>依据</th></tr></thead><tbody id="table"></tbody></table></div>
+      <div id="empty" hidden></div>
+    </section>
+    <details id="sources"><summary>工程来源与核对范围</summary><div id="sourceText"></div></details>
+    <footer><span>按原理图针号核对，不表示插头观察方向。实际接线前请复核器件手册和通断。</span><span id="digest"></span></footer>
+  </main>
+</div>
+<noscript>交互线序图需要启用 JavaScript。也可以打开同目录中的 wiring.csv 和 report.json 查看结果。</noscript>
+<script id="payload" type="application/json">{{DATA}}</script>
+<script>{{SCRIPT}}</script>
+</body>
+</html>

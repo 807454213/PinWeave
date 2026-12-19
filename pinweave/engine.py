@@ -14,18 +14,18 @@ def audit(case, wires):
     contacts = {side: case[side]["contacts"] for side in ("a", "b")}
     counts = {side: Counter(w[side] for w in wires) for side in contacts}
     topology = []
-    for side in contacts:
-        for pin in contacts[side]:
+    for side, pins in contacts.items():
+        for pin in pins:
             if not counts[side][pin]:
                 topology.append({**problem("MISSING", f"{side.upper()} 端 {case[side]['ref']}.{pin} 没有接线"),
                                  "side": side, "pin": pin})
     lines = []
     for wire in wires:
         issues = []
-        for side in contacts:
+        for side, pins in contacts.items():
             pin = wire[side]
             loc = f"{side.upper()} 端 {case[side]['ref']}.{pin}"
-            if pin not in contacts[side]:
+            if pin not in pins:
                 issues.append(problem("NO_PIN", f"{loc} 在网表中不存在"))
             if counts[side][pin] > 1:
                 issues.append(problem("OCCUPIED", f"{loc} 被 {counts[side][pin]} 根线占用"))

@@ -6,7 +6,6 @@ import math
 
 from .netlist import InputError, label, obj
 
-
 ROLES = {
     "supply": "供电", "load": "受电", "ground": "地",
     "out": "输出", "in": "输入", "bus": "双向总线",
