@@ -1,0 +1,26 @@
+[
+  {
+    "schematic": "Host33",
+    "version": "4.1.128",
+    "pin_count": 18,
+    "connectivity_sha256": "f940092ae433e01122b86dcfbdb92cdfef63f2af6d91eb3bd8db5a4bdc581fa2"
+  },
+  {
+    "schematic": "Host50",
+    "version": "4.1.128",
+    "pin_count": 18,
+    "connectivity_sha256": "f938f3f7627da4bbdef129f5efacb40bc091bc18df61e61f14f70462a7a83ac1"
+  },
+  {
+    "schematic": "NodeA",
+    "version": "4.1.128",
+    "pin_count": 14,
+    "connectivity_sha256": "f404e7aeae161601f8c3d5fef7406609450bb684d63158adbf68eee3d6ab6957"
+  },
+  {
+    "schematic": "NodeB",
+    "version": "4.1.128",
+    "pin_count": 14,
+    "connectivity_sha256": "4e20e85398b99b7d4aec83b21452770af0b1a2ecce090fda98b51967d6b1010a"
+  }
+]
