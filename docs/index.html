@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="线序镜 PinWeave 跨板线束检查与改版回归工具。嘉立创 EDA 真实网表、交互报告、逐线验收和项目演示。#嘉立创EDA AI生态热身赛">
+  <meta name="theme-color" content="#0d2f35">
+  <title>线序镜 PinWeave · 项目演示与线束试接</title>
+  <link rel="stylesheet" href="screen.css">
+  <script src="screen.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <svg width="38" height="32" viewBox="0 0 34 30" fill="none" aria-hidden="true">
+        <g stroke="currentColor" stroke-width="3.1" stroke-linecap="round"><path d="M4 5h4c9 0 9 20 18 20h4M4 25h4c9 0 9-20 18-20h4"/><path d="M4 15h6m14 0h6" stroke="#ba5c1d"/></g>
+      </svg>线序镜 <span>PinWeave</span>
+    </div>
+    <nav aria-label="项目链接">
+      <a href="https://github.com/807454213/PinWeave#目标验收表">目标验收表</a>
+      <a href="https://github.com/807454213/PinWeave">GitHub
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg>
+      </a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div>
+      <h1>跨板线束检查与改版回归</h1>
+      <p>从两版外设的原理图出发，查清旧线束为什么失效，再把换线方案逐根复验。</p>
+    </div>
+    <a class="try" href="demo.html">打开交互报告
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+    </a>
+  </div>
+  <div class="theater">
+    <div class="watch">
+      <video id="movie" controls preload="metadata" playsinline poster="media/cover.jpg" aria-label="线序镜项目演示，中文旁白和画面字幕">
+        <source src="media/PinWeave.mp4" type="video/mp4">
+        <track kind="captions" src="media/PinWeave.zh.vtt" srclang="zh" label="中文">
+        <a href="media/PinWeave.mp4">下载 MP4 演示</a>
+      </video>
+      <div class="byline">
+        <span>工具生态赛道 · 1080p · 约 3 分 09 秒</span>
+        <span class="files"><a href="media/PinWeave.mp4" download>下载视频</a><a href="media/PinWeave.zh.vtt" download>中文字幕</a></span>
+      </div>
+      <p id="status" role="status" hidden></p>
+    </div>
+    <nav class="chapters" aria-label="跳转到视频章节">
+      <h2>演示章节</h2>
+      <a href="media/PinWeave.mp4#t=0" aria-current="true"><time>00:00</time>外设换版，旧线还能用吗？</a>
+      <a href="media/PinWeave.mp4#t=15.71"><time>00:16</time>对照原理图与同网端点</a>
+      <a href="media/PinWeave.mp4#t=53.3"><time>00:53</time>定位 W03、W04 冲突</a>
+      <a href="media/PinWeave.mp4#t=89.3"><time>01:29</time>最少换位与全线复验</a>
+      <a href="media/PinWeave.mp4#t=108.84"><time>01:49</time>手动试接和导出接线表</a>
+      <a href="media/PinWeave.mp4#t=119.72"><time>02:00</time>极性、过压、缺线与锁脚</a>
+      <a href="media/PinWeave.mp4#t=156.97"><time>02:37</time>验收、复现与检查边界</a>
+    </nav>
+  </div>
+  <section class="description">
+    <div>
+      <h2>视频简介</h2>
+      <p>外设 J1 的 3、4 脚交换后，直通线把两个输出接在了一起。线序镜用嘉立创 EDA 网表追踪同网端点，再根据接口约定试换 B 端的两根线。切到 5 V 反例时，供电和两路总线上拉越界，单靠换位无法解决。</p>
+      <p>画面取自自建原理图、实际命令输出和浏览器分步操作，已剪去等待时间。示例仅验证原理图级连接，实际接线前还需复核器件资料、插头方向和通断。</p>
+      <a class="topic" href="https://oshwhub.com/activities/ai-hardware-tool-ecosystem">#嘉立创EDA AI生态热身赛</a>
+    </div>
+    <aside>
+      <h2>跟着试一次</h2>
+      <p>打开报告，选择“手动试接”，保留 W03 和 W04，点“互换 B 端”。冲突数应从 2 变为 0。</p>
+      <a href="demo.html" download="PinWeave-demo.html">下载单文件离线报告</a>
+      <a href="https://github.com/807454213/PinWeave/blob/main/docs/guide.md">接入自己的工程</a>
+    </aside>
+  </section>
+</main>
+<footer class="wrap">
+  <span>PinWeave · v1.0.0</span>
+  <a href="https://github.com/807454213/PinWeave/blob/main/NOTICE.md">代码许可与演示资料说明</a>
+</footer>
+</body>
+</html>
