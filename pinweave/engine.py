@@ -87,8 +87,20 @@ def plan(case, result, pairs):
             return {"kind": "review", "note": "资料不全，尚不能验证完整接法。补齐声明或端点证据后重试。"}
         ids = [wires[i]["id"] for i in optimistic["rows"]]
         options = [slots[i] for i in optimistic["columns"]]
-        note = (f"{'、'.join(ids)} 共 {len(ids)} 根线，只有 {len(options)} 个可用 B 端针位。"
-                "仅调整端子无法满足全部约束。")
+        if len(ids) == 1:
+            wire = wires[optimistic["rows"][0]]
+            if wire["locked"]:
+                note = f"{wire['id']} 锁定在 B.{wire['b']}，该连接有冲突。移动其他端子不能消除这处冲突。"
+            else:
+                current_issues = pairs[wire["a"]][wire["b"]]["issues"]
+                note = f"{wire['id']} 在 B 端没有兼容的针位。"
+                if any(issue["code"] == "VOLTAGE" for issue in current_issues):
+                    note += "换位无法改变电压。请核对供电、上拉来源和接收范围。"
+                else:
+                    note += "请核对两端的信号功能、方向和同网连接。"
+        else:
+            note = (f"{'、'.join(ids)} 共 {len(ids)} 根线，只能使用 B 端的 "
+                    f"{'、'.join(options)} 号针位，可用针位不足。")
         return {"kind": "impossible", "note": note, "wire_ids": ids, "eligible_pins": options}
     candidate = _candidate(case, slots, answer["choice"])
     count = len(candidate["moves"])

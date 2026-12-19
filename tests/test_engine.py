@@ -49,7 +49,10 @@ class TestEngine(unittest.TestCase):
         self.assertTrue(all(i["issues"][0]["code"] == "VOLTAGE" for i in fails))
         self.assertEqual(high["plan"]["eligible_pins"], [])
         self.assertNotIn("candidate", high["plan"])
-        self.assertEqual(self.run_case("locked")["plan"]["wire_ids"], ["W03"])
+        self.assertIn("电压", high["plan"]["note"])
+        locked = self.run_case("locked")["plan"]
+        self.assertEqual(locked["wire_ids"], ["W03"])
+        self.assertIn("锁定在 B.3", locked["note"])
 
     def test_power_polarity(self):
         bad = self.run_case("power")
