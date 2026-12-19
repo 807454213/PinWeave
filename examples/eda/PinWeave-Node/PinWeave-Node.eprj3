@@ -1,0 +1,113 @@
+{
+  "name": "PinWeave-Node",
+  "owner_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "creator_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "created_at": "2026-12-19 23:45:05",
+  "updated_at": "2026-12-19 23:45:05",
+  "modifier_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "content": "PinWeave / peripheral interface / two revisions",
+  "archive": false,
+  "cbb_project": 0,
+  "thumb": "",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "block_symbol_attrs_groups": {},
+  "default_sheet": "9c09f4815ee9dde4",
+  "branch_uuid": "",
+  "pcb_count": 0,
+  "format": "folder",
+  "profile": {
+    "boards": {
+      "6000988832c894a3": {
+        "uuid": "6000988832c894a3",
+        "title": "Board1",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "9de94588eb4807f0": {
+        "uuid": "9de94588eb4807f0",
+        "name": "NodeA",
+        "board": "6000988832c894a3",
+        "source": "",
+        "version": "1797695393268",
+        "updateTime": 1797695393268
+      },
+      "92e78fdd290ef499": {
+        "uuid": "92e78fdd290ef499",
+        "name": "NodeB",
+        "board": "",
+        "source": "",
+        "version": "1797695396361",
+        "updateTime": 1797695396361
+      }
+    },
+    "sheets": {
+      "1c1ecd39e7af042b": {
+        "uuid": "1c1ecd39e7af042b",
+        "title": "P1",
+        "schematic_uuid": "9de94588eb4807f0",
+        "zIndex": 1,
+        "source": "",
+        "version": "1797695393268",
+        "updateTime": 1797695393268
+      },
+      "a04bc6f9e16d76ec": {
+        "uuid": "a04bc6f9e16d76ec",
+        "title": "P1",
+        "schematic_uuid": "92e78fdd290ef499",
+        "zIndex": 1,
+        "source": "",
+        "version": "1797695396361",
+        "updateTime": 1797695396361
+      }
+    },
+    "pcbs": {
+      "b3025017a65529fb": {
+        "uuid": "b3025017a65529fb",
+        "title": "PCB1",
+        "board": "6000988832c894a3",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1797695351794",
+        "updateTime": 1797695351794
+      }
+    },
+    "panels": {
+      "0ab3c8f0573a4556": {
+        "uuid": "0ab3c8f0573a4556",
+        "title": "Panel1",
+        "zIndex": null
+      }
+    },
+    "blockSymbols": {},
+    "owner": {
+      "uuid": "0819f05c4eef4c71ace90d822a990e87"
+    },
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {
+    "defaultSheet": "9c09f4815ee9dde4",
+    "settings": {
+      "UNIVERSAL": {
+        "dataType": "UNIVERSAL",
+        "data": {
+          "allowLibRename": true,
+          "defaultNetName": true,
+          "wireMultipleNet": true,
+          "netFlagCrossLayerConnection": true,
+          "netLabelCrossPageConnection": true,
+          "busGenerateNetClass": true,
+          "relevanceDisplayRow": "SINGLE",
+          "relevanceBelongSchPage": "NAME",
+          "relevanceLocation": "ZONE",
+          "multipartCrossLayer": true,
+          "nonElectronicAddIntoBom": false,
+          "nonElectronicUpdatePcb": false
+        }
+      }
+    }
+  }
+}

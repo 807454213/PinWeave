@@ -1,0 +1,364 @@
+{
+  "version": "2.0.0",
+  "projectId": "ccfa0312e014f6aa18e6b15946629b8713cd468f6e9fb6160c7a712a2faad120",
+  "components": {
+    "gge1": {
+      "props": {
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "00e6ad33218820c1",
+        "Footprint": "8b4605b4e7b94d51",
+        "PCB Layer": "Default",
+        "Symbol": "60daf0f97743752d",
+        "Designator": "J1",
+        "Channel ID": "$1I2",
+        "Group ID": "",
+        "Reuse Block": "",
+        "Description": "插针结构:1x6P;间距:2.5mm;安装方式:直插;参考系列:XH;总PIN数:6P;排数:1;每排PIN数:6;行距:-;额定电流:3A;触头材质:黄铜;触头镀层:锡;工作温度:-25℃~+85℃;",
+        "Name": "={Manufacturer Part}",
+        "Y-Width of Bottom Edge on Board": "5.75mm",
+        "X-Length of Bottom Edge on Board (Spacing Line)": "17.4mm",
+        "Z-Height of the Board": "7mm",
+        "Color": "白色",
+        "Supplementary Features": "打K脚",
+        "Flame Retardant Rating": "UL94V-0",
+        "Plastic Material": "PA66",
+        "Voltage Rating": "250V",
+        "Operating Temperature": "-25℃~+85℃",
+        "Contact Plating": "锡",
+        "Contact Material": "黄铜",
+        "Current Rating": "3A",
+        "Row Spacing": "-",
+        "Number of PINs Per Row": "6",
+        "Number of Rows": "1",
+        "Number of Pins": "6P",
+        "Reference Series": "XH",
+        "Mounting Type": "直插",
+        "Pitch": "2.5mm",
+        "Pins Structure": "1x6P",
+        "3D Model Transform": "688.975,224.409,0,0,0,0,0,-19.685,-137.795",
+        "3D Model Title": "CONN-TH_XH2.50-LI-6P",
+        "3D Model": "2641b44dba554b0c82035e7c6cb2a0bb",
+        "Supplier": "LCSC",
+        "Datasheet": "https://item.szlcsc.com/datasheet/B6B-XH-A(LF)(SN)/155729.html",
+        "JLCPCB Part Class": "Extended Part",
+        "Supplier Footprint": "插件,P=2.5mm",
+        "Manufacturer Part": "B6B-XH-A(LF)(SN)",
+        "Manufacturer": "JST",
+        "Supplier Part": "C144397",
+        "LCSC Part Name": "1x6P 间距:2.5mm 直插 系列:XH",
+        "Unique ID": "gge1",
+        "DeviceName": "B6B-XH-A(LF)(SN)",
+        "FootprintName": "CONN-TH_6P-P2.50_B6B-XH-A-LF-SN"
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "1": {
+          "name": "1",
+          "number": "1",
+          "net": "VIN",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "1"
+          }
+        },
+        "2": {
+          "name": "2",
+          "number": "2",
+          "net": "DGND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "2"
+          }
+        },
+        "3": {
+          "name": "3",
+          "number": "3",
+          "net": "UART_RX",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "3"
+          }
+        },
+        "4": {
+          "name": "4",
+          "number": "4",
+          "net": "UART_TX",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "4"
+          }
+        },
+        "5": {
+          "name": "5",
+          "number": "5",
+          "net": "CLK",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "5"
+          }
+        },
+        "6": {
+          "name": "6",
+          "number": "6",
+          "net": "DATA",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "6"
+          }
+        }
+      }
+    },
+    "gge2": {
+      "props": {
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "f7e46dc64a551282",
+        "Footprint": "35ab836c58d3fdf3",
+        "PCB Layer": "Default",
+        "Symbol": "dbf1dd85a1d0697f",
+        "Designator": "H1",
+        "Channel ID": "$1I3",
+        "Group ID": "",
+        "Reuse Block": "",
+        "Description": "插针结构:1x6P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:6P;额定电流:3A;额定电压:250V;配合针长度:6mm;塑高:2.54mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;",
+        "Name": "={Manufacturer Part}",
+        "Color": "黑色",
+        "Operating Temperature": "-40℃~+105℃",
+        "Contact Plating": "金",
+        "Contact Material": "黄铜",
+        "Length of End Connection Pin": "3mm",
+        "Insulation Height": "2.54mm",
+        "Length of Mating Pin": "6mm",
+        "Voltage Rating (Max)": "250V",
+        "Current Rating": "3A",
+        "Number of Pins": "6P",
+        "Number of Rows": "单排",
+        "Mounting Type": "直插",
+        "Circluar Pins/Square Pins": "方针",
+        "Row Spacing": "-",
+        "Pitch": "2.54mm",
+        "Pin Structure": "1x6P",
+        "3D Model Transform": "599.999,100,0,0,0,0,0,0,-118.11",
+        "3D Model Title": "HDR2.54-M-LI-1X6P",
+        "3D Model": "60739dffc9b04830a286435b0fefbd4a",
+        "Supplier": "LCSC",
+        "Datasheet": "https://item.szlcsc.com/datasheet/B-2100S06P-A110/125655.html",
+        "JLCPCB Part Class": "Extended Part",
+        "Supplier Footprint": "插件,P=2.54mm",
+        "Manufacturer Part": "B-2100S06P-A110",
+        "Manufacturer": "Ckmtw(灿科盟)",
+        "Supplier Part": "C124380",
+        "LCSC Part Name": "1x6P 间距:2.54mm 方针 直插",
+        "Unique ID": "gge2",
+        "DeviceName": "B-2100S06P-A110",
+        "FootprintName": "HDR-TH_6P-P2.54-V_Z-211-0611-0021-001"
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "1": {
+          "name": "1",
+          "number": "1",
+          "net": "VIN",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "1"
+          }
+        },
+        "2": {
+          "name": "2",
+          "number": "2",
+          "net": "DGND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "2"
+          }
+        },
+        "3": {
+          "name": "3",
+          "number": "3",
+          "net": "UART_RX",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "3"
+          }
+        },
+        "4": {
+          "name": "4",
+          "number": "4",
+          "net": "UART_TX",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "4"
+          }
+        },
+        "5": {
+          "name": "5",
+          "number": "5",
+          "net": "CLK",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "5"
+          }
+        },
+        "6": {
+          "name": "6",
+          "number": "6",
+          "net": "DATA",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "6"
+          }
+        }
+      }
+    },
+    "gge3": {
+      "props": {
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "25deddfc03a57da2",
+        "Footprint": "24313966c8fa1a10",
+        "PCB Layer": "Default",
+        "Name": "CC0603KRX7R9BB104",
+        "Designator": "C1",
+        "Symbol": "9ad08bc1ce25d750",
+        "Channel ID": "$1I4",
+        "Group ID": "",
+        "Reuse Block": "",
+        "Description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+        "Temperature Coefficient": "X7R",
+        "Voltage Rating": "50V",
+        "Tolerance": "±10%",
+        "Value": "100nF",
+        "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+        "3D Model Title": "C0603_L1.6-W0.8-H0.8",
+        "3D Model": "ac125912035d415993ca9572d50418b1",
+        "Supplier": "LCSC",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html",
+        "JLCPCB Part Class": "Basic Part",
+        "Supplier Footprint": "0603",
+        "Manufacturer Part": "CC0603KRX7R9BB104",
+        "Manufacturer": "YAGEO(国巨)",
+        "Supplier Part": "C14663",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Unique ID": "gge3",
+        "DeviceName": "CC0603KRX7R9BB104",
+        "FootprintName": "C0603"
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "1": {
+          "name": "1",
+          "number": "1",
+          "net": "VIN",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "1"
+          }
+        },
+        "2": {
+          "name": "2",
+          "number": "2",
+          "net": "DGND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "2"
+          }
+        }
+      }
+    }
+  },
+  "designRule": {
+    "trackPhysics": {
+      "copperThickness1oz": {
+        "name": "copperThickness1oz",
+        "isDefault": true,
+        "unit": "mm",
+        "strokeValue": {
+          "common": {
+            "min": 0.127,
+            "max": 2.54,
+            "default": 0.254
+          }
+        }
+      },
+      "copperThickness2oz": {
+        "name": "copperThickness2oz",
+        "isDefault": false,
+        "unit": "mm",
+        "strokeValue": {
+          "common": {
+            "min": 0.203,
+            "max": 2.54,
+            "default": 0.254
+          }
+        }
+      }
+    },
+    "netRule": {
+      "VIN": {
+        "net": "VIN",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "DGND": {
+        "net": "DGND",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "UART_RX": {
+        "net": "UART_RX",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "UART_TX": {
+        "net": "UART_TX",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "CLK": {
+        "net": "CLK",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "DATA": {
+        "net": "DATA",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      }
+    }
+  },
+  "differentialPair": {},
+  "netClass": {},
+  "equalLengthNetGroup": {},
+  "differentialPairGroups": {}
+}
