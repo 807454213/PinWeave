@@ -25,6 +25,8 @@ def arguments():
     check.add_argument("--case", "-c", action="append", help="可多次指定，默认按配置检查全部案例")
     check.add_argument("--out", "-o", type=Path, help="写入 index.html、wiring.csv 和 report.json")
     check.add_argument("--json", action="store_true", help="将机器可读结果输出到标准输出")
+    check.add_argument("--live", action="store_true", help="从两端保存的 EDA 工程副本实时取数，含对照案例")
+    check.add_argument("--eda", help="与 --live 配合使用，指定 EDA 客户端可执行文件")
     inspect = commands.add_parser("inspect", help="列出网表中的位号，或追溯指定连接器的网络")
     inspect.add_argument("netlist", type=Path)
     inspect.add_argument("--ref", help="连接器位号，如 J1")
@@ -137,13 +139,19 @@ def run(args):
         keys = args.case
         if keys and len(keys) != len(set(keys)):
             raise InputError("请勿重复指定同一案例")
+        if args.eda and not args.live:
+            raise InputError("--eda 需要同时指定 --live")
+        if args.live:
+            project.use_live(keys, args.eda)
     packet = report(project, keys)
     if args.out:
-        protected = {path.resolve(), *project._netlists}
-        write_packet(packet, args.out, protected)
+        write_packet(packet, args.out, project.input_paths())
     if not demo and args.json:
         print(dump(packet), end="")
     else:
+        if not demo and args.live:
+            for source in dict.fromkeys(case[side]["source"] for case in packet["cases"] for side in ("a", "b")):
+                print("实时采集  " + source)
         show(packet)
         if args.out:
             print(f"\n离线报告  {args.out / 'index.html'}")

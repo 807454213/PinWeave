@@ -5,30 +5,35 @@
     "Host33": {
       "title": "主控板 · 3.3 V",
       "netlist": "netlists/Host33.json",
+      "eda": {"project": "eda/PinWeave-Host-A/PinWeave-Host-A.eprj3", "schematic": "Host33"},
       "ref": "J1",
       "contract": "head33"
     },
     "Host50": {
       "title": "主控板 · 5 V",
       "netlist": "netlists/Host50.json",
+      "eda": {"project": "eda/PinWeave-Host-A/PinWeave-Host-A.eprj3", "schematic": "Host50"},
       "ref": "J1",
       "contract": "head50"
     },
     "NodeA": {
       "title": "外设板 · Rev A",
       "netlist": "netlists/NodeA.json",
+      "eda": {"project": "eda/PinWeave-Node/PinWeave-Node.eprj3", "schematic": "NodeA"},
       "ref": "J1",
       "contract": "node"
     },
     "NodeB": {
       "title": "外设板 · Rev B",
       "netlist": "netlists/NodeB.json",
+      "eda": {"project": "eda/PinWeave-Node/PinWeave-Node.eprj3", "schematic": "NodeB"},
       "ref": "J1",
       "contract": "node"
     },
     "Unknown": {
       "title": "外设板 · 信息待补",
       "netlist": "netlists/NodeA.json",
+      "eda": {"project": "eda/PinWeave-Node/PinWeave-Node.eprj3", "schematic": "NodeA"},
       "ref": "J1",
       "contract": "incomplete"
     }

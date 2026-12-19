@@ -4,13 +4,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from .bridge import capture
 from .netlist import InputError, Netlist, label, load, number, obj
 from .rules import validate_rule
 
 
 class Project:
     def __init__(self, path, data=None):
-        self.root = Path(path).resolve().parent
+        self.path = Path(path).resolve()
+        self.root = self.path.parent
         self.data = load(Path(path)) if data is None else data
         obj(self.data, "配置", {"version", "title", "ports", "contracts", "cables", "cases"})
         if type(self.data.get("version")) is not int or self.data["version"] != 1:
@@ -28,6 +30,7 @@ class Project:
         self.cases = self.data["cases"]
         self._netlists = {}
         self._ports = {}
+        self._live = None
         for key, contract in self.contracts.items():
             for net, rule in obj(contract, key).items():
                 validate_rule(rule, f"{key}.{label(net, '网络', 512)}")
@@ -38,32 +41,85 @@ class Project:
             raise InputError(f"找不到{label_text} {key!r}。可选项有 {'、'.join(table)}")
         return table[key]
 
-    def port(self, key):
+    def _file(self, value, field, suffixes):
+        filename = label(value, field, 512)
+        relative = Path(filename)
+        if (relative.anchor or ".." in relative.parts or ":" in filename
+                or relative.suffix.lower() not in suffixes):
+            raise InputError(f"{field} 须使用配置文件所在目录内的相对路径，格式为 {'、'.join(sorted(suffixes))}")
+        path = (self.root / relative).resolve()
+        if not path.is_relative_to(self.root):
+            raise InputError(f"{field} 路径超出项目目录")
+        return path
+
+    def _netlist_path(self, key, definition):
+        return self._file(definition.get("netlist"), f"{key}.netlist", {".json", ".net", ".enet", ".txt"})
+
+    def input_paths(self):
+        paths = {self.path, *self._netlists}
+        for key, port in self.ports.items():
+            if isinstance(port, dict) and "netlist" in port:
+                paths.add(self._netlist_path(key, port))
+        return paths
+
+    def _definition(self, key):
         definition = self.lookup(self.ports, key, "端口")
+        return obj(definition, key, {"title", "netlist", "ref", "contract", "eda"})
+
+    def use_live(self, keys=None, executable=None):
+        """Request fresh data for every selected port and its comparison baseline.
+
+        The switch is explicit. No path or command in the JSON can trigger
+        the client in offline mode, nor can it choose a client executable.
+        """
+        groups = {}
+        for key in keys or self.cases:
+            row = obj(self.lookup(self.cases, key, "案例"), key)
+            scope = [row]
+            if "baseline" in row:
+                scope.append(obj(self.lookup(self.cases, row["baseline"], "对照案例"), "对照案例"))
+            for case in scope:
+                for side in ("a", "b"):
+                    ident = case.get(side)
+                    source = self._definition(ident).get("eda")
+                    field = f"ports.{ident}.eda"
+                    obj(source, field, {"project", "schematic"})
+                    project = self._file(source.get("project"), field + ".project", {".eprj3"})
+                    name = label(source.get("schematic"), field + ".schematic")
+                    groups.setdefault(project, {}).setdefault(name, set()).add(ident)
+        snapshots = {}
+        for project, names in groups.items():
+            block = capture(project, list(names), executable)
+            for name, ports in names.items():
+                for ident in ports:
+                    source = f"{project.name} / {name} · EDA {block['version']}"
+                    snapshots[ident] = block["netlists"][name], source
+        self._ports.clear()
+        self._live = snapshots
+
+    def port(self, key):
+        definition = self._definition(key)
         if key in self._ports:
             return self._ports[key]
-        obj(definition, key, {"title", "netlist", "ref", "contract"})
         ref = label(definition.get("ref"), f"{key}.ref", 96)
         title = label(definition.get("title", key), f"{key}.title")
         contract = self.lookup(self.contracts, definition.get("contract"), "接口约定")
-        filename = label(definition.get("netlist"), f"{key}.netlist", 512)
-        relative = Path(filename)
-        if (relative.is_absolute() or relative.drive or ".." in relative.parts
-                or relative.suffix.lower() not in {".json", ".net", ".enet", ".txt"}):
-            raise InputError("网表须使用配置文件所在目录内的相对路径")
-        path = (self.root / relative).resolve()
-        if not path.is_relative_to(self.root):
-            raise InputError("网表路径超出项目目录")
-        if path not in self._netlists:
-            self._netlists[path] = Netlist.read(path)
-        nl = self._netlists[path]
+        if self._live is not None:
+            if key not in self._live:
+                raise InputError(f"未采集端口 {key}，无法进行实时检查")
+            nl, source = self._live[key]
+        else:
+            path = self._netlist_path(key, definition)
+            if path not in self._netlists:
+                self._netlists[path] = Netlist.read(path)
+            nl, source = self._netlists[path], path.name
         if len(nl.pins.get(ref, {})) > 128:
             raise InputError(f"{ref} 超过当前单接口 128 针的上限")
         contacts = nl.contacts(ref)
         for p in contacts.values():
             p["rule"] = contract.get(p["net"], {})
         port = {"id": key, "title": title, "ref": ref, "part": nl.parts[ref],
-                "source": path.name, "digest": nl.digest, "contract": definition["contract"],
+                "source": source, "digest": nl.digest, "contract": definition["contract"],
                 "contacts": contacts}
         self._ports[key] = port
         return port
