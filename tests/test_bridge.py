@@ -1,4 +1,5 @@
 import json
+import subprocess
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -11,6 +12,29 @@ INDEX = EX / "eda/PinWeave-Node/PinWeave-Node.eprj3"
 
 
 class TestBridge(unittest.TestCase):
+    def test_client_timeouts_are_not_archived_results(self):
+        from pinweave.bridge import _run
+        envelopes = [
+            subprocess.CompletedProcess([], 1, stdout=b"", stderr=b"REQUEST_TIMEOUT: ping"),
+            subprocess.CompletedProcess([], 1, stdout=b'{"ok":false,"error":{"code":"REQUEST_TIMEOUT"}}',
+                                        stderr=b""),
+        ]
+        for reply in envelopes:
+            with (patch("subprocess.run", return_value=reply) as runner,
+                  self.assertRaisesRegex(InputError, "session list")):
+                _run("fake", "open")
+            runner.assert_called_once()
+        with (patch("subprocess.run", side_effect=subprocess.TimeoutExpired("doctor", 45)),
+              self.assertRaisesRegex(InputError, "doctor 响应超时")):
+            _run("fake", "doctor")
+
+    def test_malformed_reply_is_a_reported_error(self):
+        with self.assertRaisesRegex(InputError, "不一致"):
+            _check_export({"state": "ready", "results": [None]}, ["A"])
+        with (patch("pinweave.bridge._run", return_value=True),
+              self.assertRaisesRegex(InputError, "客户端")):
+            capture(INDEX, ["A"], "fake")
+
     def test_unstable_netlist_stops_capture(self):
         first = (EX / "netlists/NodeA.json").read_text("utf-8")
         second = (EX / "netlists/NodeB.json").read_text("utf-8")

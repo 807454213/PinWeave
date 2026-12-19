@@ -13,21 +13,37 @@ from pathlib import Path
 from .netlist import InputError, Netlist, decode
 
 
+def _timeout(action):
+    message = (f"EDA {action} 响应超时，未取得本次有效结果。"
+               "请先检查客户端是否有未处理的对话框，保存工作并确认 doctor 恢复正常。")
+    if action in {"open", "session"}:
+        message += "操作可能仍在进行，请用 session list 核实临时会话。"
+    return InputError(message)
+
+
 def _run(exe, *args, timeout=45):
     try:
         proc = subprocess.run(
             [exe, *args], capture_output=True, check=False, timeout=timeout,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
-    except (OSError, subprocess.TimeoutExpired) as exc:
+    except subprocess.TimeoutExpired as exc:
+        raise _timeout(args[0]) from exc
+    except OSError as exc:
         raise InputError(f"无法调用 EDA 的 {args[0]}。请打开桌面客户端并检查版本和 PATH") from exc
     if not proc.stdout.strip():
+        if b"REQUEST_TIMEOUT" in proc.stderr:
+            raise _timeout(args[0])
         raise InputError(f"EDA 的 {args[0]} 没有返回数据，请检查客户端和当前模式")
     result = decode(proc.stdout, f"EDA {args[0]}")
     if not isinstance(result, dict):
         raise InputError("EDA 没有返回命令状态")
     if proc.returncode or result.get("ok") is not True:
         error = result.get("error") or {}
+        if not isinstance(error, dict):
+            raise InputError(f"EDA {args[0]} 调用失败")
+        if error.get("code") == "REQUEST_TIMEOUT":
+            raise _timeout(args[0])
         raise InputError(f"EDA {error.get('code', args[0])} · {error.get('message', '调用失败')}")
     return result.get("value")
 
@@ -76,7 +92,8 @@ def _check_export(data, names):
     if (not isinstance(data, dict) or data.get("state") != "ready"
             or not isinstance(data.get("results"), list)):
         raise InputError("EDA 没有返回就绪的工程。请确认版本、模式与工程文件")
-    if [r.get("name") for r in data["results"]] != names:
+    if (not all(isinstance(row, dict) for row in data["results"])
+            or [r.get("name") for r in data["results"]] != names):
         raise InputError("导出的原理图与请求不一致")
     snapshots = {}
     for row in data["results"]:
@@ -101,9 +118,10 @@ def capture(project, names=(), executable=None):
     if not exe:
         raise InputError("找不到嘉立创 EDA 专业版。请设置 PATH 或传入 --eda 可执行文件路径")
     doctor = _run(exe, "doctor")
-    if not doctor or not doctor.get("connected") or doctor.get("versionMatch") is not True:
+    if not isinstance(doctor, dict) or not doctor.get("connected") or doctor.get("versionMatch") is not True:
         raise InputError("请先启动与命令行版本匹配的嘉立创 EDA 专业版桌面客户端")
-    if _run(exe, "mode", "query").get("mode") not in {"HALF_OFFLINE", "OFFLINE"}:
+    mode = _run(exe, "mode", "query")
+    if not isinstance(mode, dict) or mode.get("mode") not in {"HALF_OFFLINE", "OFFLINE"}:
         raise InputError("本地工程采集需要半离线或全离线模式。工具不会切换模式")
     script = Path(__file__).with_name("read_eda.js")
     payload = json.dumps({"names": names}, ensure_ascii=False)
@@ -126,5 +144,5 @@ def capture(project, names=(), executable=None):
                 time.sleep(0.4)
         finally:
             result = _run(exe, "session", "close", "--session", str(sid), "--destroy", "true")
-            if not result or result.get("status") != "closed":
+            if not isinstance(result, dict) or result.get("status") != "closed":
                 raise InputError("未能确认临时 EDA 会话已关闭")
